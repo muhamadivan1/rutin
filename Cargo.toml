@@ -24,6 +24,10 @@ anyhow = "1"
 # Serialisasi (JSON, form)
 serde = { version = "1", features = ["derive"] }
 
+# Tanggal dan zona waktu
+chrono = "0.4"
+chrono-tz = "0.10"
+
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"
