@@ -1,0 +1,34 @@
+[package]
+name = "rutin"
+version = "0.1.0"
+edition = "2024"
+description = "Rutin: habit tracker dengan streak, dibangun dengan Rust + Axum"
+license = "MIT"
+publish = false
+
+[dependencies]
+# Web framework dan runtime async
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+tower-http = { version = "0.6", features = ["trace"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Konfigurasi dan error
+dotenvy = "0.15"
+thiserror = "2"
+anyhow = "1"
+
+# Serialisasi (JSON, form)
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+serde_json = "1"
+
+# Larang unwrap() di kode produksi. Di dalam test tetap boleh (lihat clippy.toml).
+[lints.clippy]
+unwrap_used = "warn"

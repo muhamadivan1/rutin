@@ -1,0 +1,58 @@
+//! Tipe error aplikasi dan cara mengubahnya menjadi HTTP response.
+//!
+//! Perannya mirip `app/Exceptions/Handler.php` di Laravel: semua error dari
+//! handler berakhir di satu tempat dan diubah menjadi response yang rapi.
+//! Bedanya, di Rust error adalah *nilai* biasa (`Result::Err`), bukan exception
+//! yang dilempar, jadi compiler memaksa kita menanganinya.
+
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
+
+/// Semua error yang bisa dikembalikan handler.
+#[derive(Debug, thiserror::Error)]
+pub enum AppError {
+    /// Data atau halaman tidak ditemukan (HTTP 404).
+    #[error("tidak ditemukan")]
+    NotFound,
+
+    /// Error tak terduga (database mati, bug, dll). Detailnya hanya ditulis
+    /// ke log, pengguna cukup melihat pesan umum (HTTP 500).
+    #[error(transparent)]
+    Internal(#[from] anyhow::Error),
+}
+
+/// Singkatan supaya handler cukup menulis `AppResult<Html<String>>`.
+pub type AppResult<T> = Result<T, AppError>;
+
+impl IntoResponse for AppError {
+    fn into_response(self) -> Response {
+        let (status, message) = match &self {
+            AppError::NotFound => (StatusCode::NOT_FOUND, "Halaman tidak ditemukan"),
+            AppError::Internal(err) => {
+                tracing::error!(error = ?err, "kesalahan internal");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Terjadi kesalahan di server",
+                )
+            }
+        };
+        (status, message).into_response()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn not_found_maps_to_404() {
+        let response = AppError::NotFound.into_response();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[test]
+    fn internal_maps_to_500() {
+        let response = AppError::from(anyhow::anyhow!("database mati")).into_response();
+        assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    }
+}
