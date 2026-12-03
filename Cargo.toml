@@ -28,6 +28,15 @@ serde = { version = "1", features = ["derive"] }
 chrono = "0.4"
 chrono-tz = "0.10"
 
+# Database SQLite (SQLite ikut di-compile ke dalam binary, tidak perlu instal terpisah)
+sqlx = { version = "0.8", default-features = false, features = [
+    "runtime-tokio",
+    "sqlite",
+    "migrate",
+    "macros",
+    "chrono",
+] }
+
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"

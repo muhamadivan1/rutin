@@ -15,8 +15,12 @@ pub enum AppError {
     #[error("tidak ditemukan")]
     NotFound,
 
-    /// Error tak terduga (database mati, bug, dll). Detailnya hanya ditulis
-    /// ke log, pengguna cukup melihat pesan umum (HTTP 500).
+    /// Error dari database. Diperlakukan sebagai error internal (HTTP 500).
+    #[error(transparent)]
+    Database(#[from] sqlx::Error),
+
+    /// Error tak terduga lainnya. Detailnya hanya ditulis ke log,
+    /// pengguna cukup melihat pesan umum (HTTP 500).
     #[error(transparent)]
     Internal(#[from] anyhow::Error),
 }
@@ -28,6 +32,13 @@ impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let (status, message) = match &self {
             AppError::NotFound => (StatusCode::NOT_FOUND, "Halaman tidak ditemukan"),
+            AppError::Database(err) => {
+                tracing::error!(error = ?err, "kesalahan database");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Terjadi kesalahan di server",
+                )
+            }
             AppError::Internal(err) => {
                 tracing::error!(error = ?err, "kesalahan internal");
                 (

@@ -1,15 +1,16 @@
 //! Integration test: memanggil aplikasi lewat HTTP tanpa membuka port.
 //! Mirip `$this->get('/health')->assertOk()` di Laravel.
 
+mod common;
+
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use http_body_util::BodyExt;
-use rutin::build_app;
-use rutin::state::AppState;
 use tower::ServiceExt;
 
 async fn get(uri: &str) -> axum::response::Response {
-    build_app(AppState::default())
+    common::test_app()
+        .await
         .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
         .await
         .unwrap()

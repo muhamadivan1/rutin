@@ -5,6 +5,7 @@
 //! bisa memakai `build_app()` tanpa membuka port sungguhan.
 
 pub mod config;
+pub mod db;
 pub mod domain;
 pub mod error;
 pub mod routes;

@@ -2,12 +2,13 @@
 
 use axum::Json;
 use axum::Router;
+use axum::extract::State;
 use axum::response::Html;
 use axum::routing::get;
 use serde::Serialize;
 use tower_http::trace::TraceLayer;
 
-use crate::error::AppError;
+use crate::error::{AppError, AppResult};
 use crate::state::AppState;
 
 /// Menyusun semua route menjadi satu `Router`.
@@ -32,11 +33,13 @@ struct HealthResponse {
 }
 
 /// Endpoint untuk health check (dipakai Docker/platform deploy).
-async fn health() -> Json<HealthResponse> {
-    Json(HealthResponse {
+/// Ikut memeriksa database, jadi hasilnya 500 jika database bermasalah.
+async fn health(State(state): State<AppState>) -> AppResult<Json<HealthResponse>> {
+    sqlx::query("SELECT 1").execute(&state.db).await?;
+    Ok(Json(HealthResponse {
         status: "ok",
         version: env!("CARGO_PKG_VERSION"),
-    })
+    }))
 }
 
 /// Dipanggil jika tidak ada route yang cocok.

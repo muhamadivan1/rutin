@@ -26,7 +26,10 @@ async fn main() -> anyhow::Result<()> {
     let config = Config::from_env().context("gagal membaca konfigurasi")?;
     let addr = config.addr();
 
-    let app = build_app(AppState::default());
+    let pool = rutin::db::connect(&config.database_url).await?;
+    tracing::info!("database siap: {}", config.database_url);
+
+    let app = build_app(AppState::new(pool));
 
     let listener = TcpListener::bind(addr)
         .await
