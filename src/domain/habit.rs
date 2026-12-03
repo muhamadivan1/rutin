@@ -42,6 +42,33 @@ impl HabitColor {
         }
     }
 
+    /// Kelas Tailwind untuk warna solid (lingkaran pilihan warna, heatmap).
+    ///
+    /// Nama kelas ditulis lengkap (bukan disusun dari potongan string)
+    /// supaya tetap terdeteksi kalau nanti Tailwind di-build dengan CLI.
+    pub fn solid_class(self) -> &'static str {
+        match self {
+            HabitColor::Green => "bg-emerald-500",
+            HabitColor::Blue => "bg-sky-500",
+            HabitColor::Purple => "bg-violet-500",
+            HabitColor::Orange => "bg-amber-500",
+            HabitColor::Red => "bg-rose-500",
+            HabitColor::Gray => "bg-slate-500",
+        }
+    }
+
+    /// Kelas Tailwind untuk latar lembut di belakang ikon habit.
+    pub fn soft_class(self) -> &'static str {
+        match self {
+            HabitColor::Green => "bg-emerald-100 ring-emerald-200",
+            HabitColor::Blue => "bg-sky-100 ring-sky-200",
+            HabitColor::Purple => "bg-violet-100 ring-violet-200",
+            HabitColor::Orange => "bg-amber-100 ring-amber-200",
+            HabitColor::Red => "bg-rose-100 ring-rose-200",
+            HabitColor::Gray => "bg-slate-100 ring-slate-200",
+        }
+    }
+
     /// Nama warna untuk ditampilkan ke pengguna.
     pub fn label(self) -> &'static str {
         match self {
@@ -53,6 +80,20 @@ impl HabitColor {
             HabitColor::Gray => "Abu-abu",
         }
     }
+}
+
+/// Ikon yang bisa dipilih untuk habit.
+pub const HABIT_ICONS: [&str; 24] = [
+    "✅", "🏃", "💪", "🧘", "🚶", "🚴", "🏊", "😴", "💧", "🥗", "🍎", "☕", "📚", "📖", "✍️", "🧠",
+    "💻", "🎯", "🎸", "🎨", "🌱", "🕌", "🧹", "💰",
+];
+
+/// Ikon bawaan jika pengguna tidak memilih.
+pub const DEFAULT_ICON: &str = "✅";
+
+/// Apakah `icon` ada di daftar ikon yang diizinkan?
+pub fn is_allowed_icon(icon: &str) -> bool {
+    HABIT_ICONS.contains(&icon)
 }
 
 /// Mengizinkan `"blue".parse::<HabitColor>()`.
@@ -84,6 +125,14 @@ mod tests {
             "pink".parse::<HabitColor>(),
             Err(UnknownColor("pink".to_string()))
         );
+    }
+
+    #[test]
+    fn icon_whitelist() {
+        assert!(is_allowed_icon(DEFAULT_ICON));
+        assert!(is_allowed_icon("✍️")); // emoji 2 code point (dengan variation selector)
+        assert!(!is_allowed_icon("<b>"));
+        assert!(!is_allowed_icon(""));
     }
 
     #[test]

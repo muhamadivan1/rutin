@@ -57,6 +57,16 @@ impl TestClient {
         }
     }
 
+    /// "Browser" kedua yang memakai aplikasi dan database yang sama,
+    /// tetapi belum login. Untuk mensimulasikan pengguna lain.
+    pub fn fork_without_cookies(&self) -> Self {
+        Self {
+            app: self.app.clone(),
+            pool: self.pool.clone(),
+            cookies: HashMap::new(),
+        }
+    }
+
     pub async fn get(&mut self, uri: &str) -> TestResponse {
         let request = Request::builder().uri(uri).body(Body::empty()).unwrap();
         self.send(request).await

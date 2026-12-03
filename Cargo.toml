@@ -9,6 +9,8 @@ publish = false
 [dependencies]
 # Web framework dan runtime async
 axum = "0.8"
+# Form extractor yang mendukung checkbox bernama sama (days=mon&days=wed)
+axum-extra = { version = "0.10", features = ["form"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
 tower-http = { version = "0.6", features = ["trace"] }
 

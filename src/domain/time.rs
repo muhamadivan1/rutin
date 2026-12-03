@@ -4,7 +4,7 @@
 //! "hari ini" selalu dihitung dari waktu UTC lalu dikonversi ke WIB.
 //! Mirip `config('app.timezone')` + `now()->toDateString()` di Laravel.
 
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::{DateTime, Datelike, NaiveDate, Utc};
 use chrono_tz::Tz;
 
 /// Zona waktu yang dipakai untuk menentukan batas hari.
@@ -18,6 +18,35 @@ pub fn local_date(now: DateTime<Utc>) -> NaiveDate {
 /// Tanggal hari ini menurut WIB.
 pub fn today() -> NaiveDate {
     local_date(Utc::now())
+}
+
+const MONTHS: [&str; 12] = [
+    "Januari",
+    "Februari",
+    "Maret",
+    "April",
+    "Mei",
+    "Juni",
+    "Juli",
+    "Agustus",
+    "September",
+    "Oktober",
+    "November",
+    "Desember",
+];
+
+/// Tanggal dalam format Indonesia, misalnya "Kamis, 3 Desember 2026".
+pub fn format_date_long(date: NaiveDate) -> String {
+    // month0() bernilai 0..=11, jadi indeks selalu valid; `get` dipakai
+    // supaya tetap tidak ada kemungkinan panic.
+    let month = MONTHS.get(date.month0() as usize).copied().unwrap_or("");
+    format!(
+        "{}, {} {} {}",
+        super::schedule::weekday_long(date.weekday()),
+        date.day(),
+        month,
+        date.year()
+    )
 }
 
 #[cfg(test)]
@@ -43,6 +72,15 @@ mod tests {
     fn at_17_utc_it_is_already_tomorrow_in_jakarta() {
         // 17:00 UTC = 00:00 WIB hari berikutnya
         assert_eq!(local_date(utc(2026, 12, 3, 17, 0)), date(2026, 12, 4));
+    }
+
+    #[test]
+    fn formats_date_in_indonesian() {
+        assert_eq!(
+            format_date_long(date(2026, 12, 3)),
+            "Kamis, 3 Desember 2026"
+        );
+        assert_eq!(format_date_long(date(2027, 1, 1)), "Jumat, 1 Januari 2027");
     }
 
     #[test]

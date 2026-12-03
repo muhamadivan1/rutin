@@ -72,6 +72,69 @@ impl Schedule {
     pub fn weekdays(self) -> Vec<Weekday> {
         WEEK.iter().copied().filter(|d| self.includes(*d)).collect()
     }
+
+    /// Keterangan jadwal untuk ditampilkan, misalnya "Setiap hari"
+    /// atau "Sen, Rab, Jum".
+    pub fn label(self) -> String {
+        match self.0 {
+            ALL_DAYS => "Setiap hari".to_string(),
+            WORKDAYS => "Hari kerja (Sen–Jum)".to_string(),
+            WEEKEND => "Akhir pekan".to_string(),
+            _ => self
+                .weekdays()
+                .into_iter()
+                .map(weekday_short)
+                .collect::<Vec<_>>()
+                .join(", "),
+        }
+    }
+}
+
+const WORKDAYS: u8 = 0b001_1111;
+const WEEKEND: u8 = 0b110_0000;
+
+/// Kode hari untuk form HTML: "mon", "tue", ... "sun".
+pub fn weekday_code(day: Weekday) -> &'static str {
+    match day {
+        Weekday::Mon => "mon",
+        Weekday::Tue => "tue",
+        Weekday::Wed => "wed",
+        Weekday::Thu => "thu",
+        Weekday::Fri => "fri",
+        Weekday::Sat => "sat",
+        Weekday::Sun => "sun",
+    }
+}
+
+/// Kebalikan dari `weekday_code`. `None` jika kodenya tidak dikenal.
+pub fn weekday_from_code(code: &str) -> Option<Weekday> {
+    WEEK.into_iter().find(|day| weekday_code(*day) == code)
+}
+
+/// Nama hari singkat dalam Bahasa Indonesia.
+pub fn weekday_short(day: Weekday) -> &'static str {
+    match day {
+        Weekday::Mon => "Sen",
+        Weekday::Tue => "Sel",
+        Weekday::Wed => "Rab",
+        Weekday::Thu => "Kam",
+        Weekday::Fri => "Jum",
+        Weekday::Sat => "Sab",
+        Weekday::Sun => "Min",
+    }
+}
+
+/// Nama hari lengkap dalam Bahasa Indonesia.
+pub fn weekday_long(day: Weekday) -> &'static str {
+    match day {
+        Weekday::Mon => "Senin",
+        Weekday::Tue => "Selasa",
+        Weekday::Wed => "Rabu",
+        Weekday::Thu => "Kamis",
+        Weekday::Fri => "Jumat",
+        Weekday::Sat => "Sabtu",
+        Weekday::Sun => "Minggu",
+    }
 }
 
 /// Urutan hari dalam seminggu, dimulai Senin.
@@ -145,6 +208,25 @@ mod tests {
         let tuesday = NaiveDate::from_ymd_opt(2026, 12, 1).unwrap();
         assert!(schedule.is_scheduled(monday));
         assert!(!schedule.is_scheduled(tuesday));
+    }
+
+    #[test]
+    fn labels_in_indonesian() {
+        assert_eq!(Schedule::DAILY.label(), "Setiap hari");
+        let mwf = Schedule::from_weekdays(&[Mon, Wed, Fri]).unwrap();
+        assert_eq!(mwf.label(), "Sen, Rab, Jum");
+        let workdays = Schedule::from_weekdays(&[Mon, Tue, Wed, Thu, Fri]).unwrap();
+        assert_eq!(workdays.label(), "Hari kerja (Sen–Jum)");
+        let weekend = Schedule::from_weekdays(&[Sat, Sun]).unwrap();
+        assert_eq!(weekend.label(), "Akhir pekan");
+    }
+
+    #[test]
+    fn weekday_codes_round_trip() {
+        for day in WEEK {
+            assert_eq!(weekday_from_code(weekday_code(day)), Some(day));
+        }
+        assert_eq!(weekday_from_code("senin"), None);
     }
 
     #[test]

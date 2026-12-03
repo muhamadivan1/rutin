@@ -1,0 +1,53 @@
+{% extends "layouts/app.html" %}
+
+{% block title %}Habit{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between gap-4">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">Habit saya</h1>
+        <p class="mt-1 text-sm text-slate-500">{{ habits.len() }} habit</p>
+    </div>
+    <a href="/habits/new"
+       class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
+        + Habit baru
+    </a>
+</div>
+
+{% if habits.is_empty() %}
+<div class="mt-8 rounded-2xl border-2 border-dashed border-slate-300 bg-white p-10 text-center">
+    <div class="text-4xl">🌱</div>
+    <p class="mt-3 font-semibold text-slate-700">Belum ada habit</p>
+    <p class="mt-1 text-sm text-slate-500">Mulai dari satu kebiasaan kecil, misalnya minum air atau membaca 10 menit.</p>
+    <a href="/habits/new" class="mt-4 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+        Buat habit pertama
+    </a>
+</div>
+{% else %}
+<ul class="mt-6 space-y-3">
+    {% for habit in habits %}
+    <li class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ring-1 {{ habit.icon_bg }}">
+            {{ habit.icon }}
+        </div>
+        <div class="min-w-0 flex-1">
+            <p class="truncate font-semibold text-slate-900">{{ habit.name }}</p>
+            <p class="text-sm text-slate-500">{{ habit.schedule }}</p>
+            {% if let Some(description) = habit.description %}
+            <p class="mt-1 truncate text-sm text-slate-400">{{ description }}</p>
+            {% endif %}
+        </div>
+        <div class="flex shrink-0 items-center gap-1">
+            <a href="/habits/{{ habit.id }}/edit"
+               class="rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900">Ubah</a>
+            <form method="post" action="/habits/{{ habit.id }}/delete"
+                  onsubmit="return confirm('Hapus habit ini beserta seluruh riwayat check-in-nya?');">
+                <button type="submit"
+                        class="rounded-lg px-3 py-1.5 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700">Hapus</button>
+            </form>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

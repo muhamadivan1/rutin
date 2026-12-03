@@ -2,6 +2,9 @@
 
 mod auth;
 mod dashboard;
+mod habit_form;
+mod habits;
+mod layout;
 
 use anyhow::Context;
 use askama::Template;
@@ -35,6 +38,11 @@ pub fn router(state: AppState) -> Router {
         .route("/register", get(auth::register_page).post(auth::register))
         .route("/login", get(auth::login_page).post(auth::login))
         .route("/logout", post(auth::logout))
+        .route("/habits", get(habits::index).post(habits::create))
+        .route("/habits/new", get(habits::new))
+        .route("/habits/{id}", post(habits::update))
+        .route("/habits/{id}/edit", get(habits::edit))
+        .route("/habits/{id}/delete", post(habits::delete))
         .route("/health", get(health))
         .fallback(not_found)
         .layer(session_layer)
