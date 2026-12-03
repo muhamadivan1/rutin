@@ -37,10 +37,28 @@ sqlx = { version = "0.8", default-features = false, features = [
     "chrono",
 ] }
 
+# Autentikasi: session cookie yang disimpan di SQLite + hash password
+tower-sessions = "0.15"
+tower-sessions-sqlx-store = { version = "0.15", features = ["sqlite"] }
+argon2 = { version = "0.5", features = ["std"] } # std: salt acak dari OS
+
+# Template HTML (dicek saat compile)
+askama = "0.14"
+
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"
 serde_json = "1"
+serde_urlencoded = "0.7"
+
+# argon2 sengaja lambat. Tanpa optimasi (mode debug) bisa lebih dari 1 detik
+# per hash, sehingga test dan `cargo run` terasa berat. Baris ini meng-compile
+# library hashing dengan optimasi penuh walaupun aplikasi masih mode debug.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
 
 # Larang unwrap() di kode produksi. Di dalam test tetap boleh (lihat clippy.toml).
 [lints.clippy]

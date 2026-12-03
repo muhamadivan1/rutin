@@ -20,6 +20,7 @@ pub struct Config {
     pub host: IpAddr,
     pub port: u16,
     pub database_url: String,
+    pub session_secure: bool,
 }
 
 impl Config {
@@ -37,6 +38,7 @@ impl Config {
             host: parse_or(&lookup, "APP_HOST", "127.0.0.1")?,
             port: parse_or(&lookup, "APP_PORT", "3000")?,
             database_url: parse_or(&lookup, "DATABASE_URL", "sqlite://rutin.db")?,
+            session_secure: parse_or(&lookup, "SESSION_SECURE", "false")?,
         })
     }
 
@@ -76,6 +78,19 @@ mod tests {
         let config = Config::from_lookup(lookup_from(&[])).unwrap();
         assert_eq!(config.addr().to_string(), "127.0.0.1:3000");
         assert_eq!(config.database_url, "sqlite://rutin.db");
+        assert!(!config.session_secure);
+    }
+
+    #[test]
+    fn rejects_invalid_boolean() {
+        let err = Config::from_lookup(lookup_from(&[("SESSION_SECURE", "ya")])).unwrap_err();
+        assert!(matches!(
+            err,
+            ConfigError::Invalid {
+                name: "SESSION_SECURE",
+                ..
+            }
+        ));
     }
 
     #[test]

@@ -4,6 +4,7 @@
 //! menyalakan server. Dengan begitu integration test di folder `tests/`
 //! bisa memakai `build_app()` tanpa membuka port sungguhan.
 
+pub mod auth;
 pub mod config;
 pub mod db;
 pub mod domain;

@@ -1,29 +1,51 @@
 //! Daftar route aplikasi, setara `routes/web.php` di Laravel.
 
+mod auth;
+mod dashboard;
+
+use anyhow::Context;
+use askama::Template;
 use axum::Json;
 use axum::Router;
 use axum::extract::State;
 use axum::response::Html;
-use axum::routing::get;
+use axum::routing::{get, post};
 use serde::Serialize;
 use tower_http::trace::TraceLayer;
+use tower_sessions::cookie::SameSite;
+use tower_sessions::cookie::time::Duration;
+use tower_sessions::{Expiry, SessionManagerLayer};
+use tower_sessions_sqlx_store::SqliteStore;
 
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
 
 /// Menyusun semua route menjadi satu `Router`.
 pub fn router(state: AppState) -> Router {
+    // Session disimpan di tabel `tower_sessions`; browser hanya memegang id-nya.
+    let session_layer = SessionManagerLayer::new(SqliteStore::new(state.db.clone()))
+        .with_name("rutin_session")
+        .with_http_only(true) // tidak bisa dibaca JavaScript
+        .with_same_site(SameSite::Lax) // tidak ikut terkirim dari form situs lain
+        .with_secure(state.secure_cookies)
+        .with_expiry(Expiry::OnInactivity(Duration::days(30)));
+
     Router::new()
-        .route("/", get(index))
+        .route("/", get(dashboard::show))
+        .route("/register", get(auth::register_page).post(auth::register))
+        .route("/login", get(auth::login_page).post(auth::login))
+        .route("/logout", post(auth::logout))
         .route("/health", get(health))
         .fallback(not_found)
+        .layer(session_layer)
         .layer(TraceLayer::new_for_http())
         .with_state(state)
 }
 
-/// Halaman sementara. Akan diganti template Askama di Tahap 4.
-async fn index() -> Html<&'static str> {
-    Html("<h1>Rutin</h1><p>Habit tracker: sedang dibangun.</p>")
+/// Merender template Askama menjadi HTML.
+pub(crate) fn render(template: &impl Template) -> AppResult<Html<String>> {
+    let html = template.render().context("gagal merender template")?;
+    Ok(Html(html))
 }
 
 #[derive(Serialize)]

@@ -27,9 +27,10 @@ async fn health_returns_ok_json() {
 }
 
 #[tokio::test]
-async fn index_returns_html() {
+async fn index_redirects_guest_to_login() {
     let response = get("/").await;
-    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.status(), StatusCode::SEE_OTHER);
+    assert_eq!(response.headers()["location"], "/login");
 }
 
 #[tokio::test]

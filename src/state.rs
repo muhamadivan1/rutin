@@ -11,10 +11,12 @@ use sqlx::SqlitePool;
 #[derive(Debug, Clone)]
 pub struct AppState {
     pub db: SqlitePool,
+    /// Kirim cookie session hanya lewat HTTPS. Wajib `true` di produksi.
+    pub secure_cookies: bool,
 }
 
 impl AppState {
-    pub fn new(db: SqlitePool) -> Self {
-        Self { db }
+    pub fn new(db: SqlitePool, secure_cookies: bool) -> Self {
+        Self { db, secure_cookies }
     }
 }

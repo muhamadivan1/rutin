@@ -4,22 +4,125 @@
 
 #![allow(dead_code)] // tidak semua file test memakai semua helper
 
+use std::collections::HashMap;
+
 use axum::Router;
+use axum::body::Body;
+use axum::http::{Request, StatusCode, header};
+use http_body_util::BodyExt;
 use rutin::build_app;
 use rutin::db::users::{self, User};
 use rutin::state::AppState;
 use sqlx::SqlitePool;
+use tower::ServiceExt;
 
 pub async fn test_pool() -> SqlitePool {
     rutin::db::connect("sqlite::memory:").await.unwrap()
 }
 
 pub async fn test_app() -> Router {
-    build_app(AppState::new(test_pool().await))
+    build_app(AppState::new(test_pool().await, false))
 }
 
 pub async fn create_user(pool: &SqlitePool, email: &str) -> User {
     users::create(pool, email, "Pengguna Test", "hash-palsu")
         .await
         .unwrap()
+}
+
+/// Hasil satu request.
+#[derive(Debug)]
+pub struct TestResponse {
+    pub status: StatusCode,
+    pub location: Option<String>,
+    pub body: String,
+}
+
+/// "Browser" sederhana untuk test: menyimpan cookie antar request,
+/// mirip `$this->actingAs()` + `$this->post()` di Laravel.
+pub struct TestClient {
+    app: Router,
+    pub pool: SqlitePool,
+    cookies: HashMap<String, String>,
+}
+
+impl TestClient {
+    pub async fn new() -> Self {
+        let pool = test_pool().await;
+        let app = build_app(AppState::new(pool.clone(), false));
+        Self {
+            app,
+            pool,
+            cookies: HashMap::new(),
+        }
+    }
+
+    pub async fn get(&mut self, uri: &str) -> TestResponse {
+        let request = Request::builder().uri(uri).body(Body::empty()).unwrap();
+        self.send(request).await
+    }
+
+    pub async fn post_form(&mut self, uri: &str, fields: &[(&str, &str)]) -> TestResponse {
+        let body = serde_urlencoded::to_string(fields).unwrap();
+        let request = Request::builder()
+            .method("POST")
+            .uri(uri)
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .body(Body::from(body))
+            .unwrap();
+        self.send(request).await
+    }
+
+    /// Mendaftar lewat form; setelah ini client dalam keadaan login.
+    pub async fn register(&mut self, email: &str, password: &str) -> TestResponse {
+        self.post_form(
+            "/register",
+            &[
+                ("display_name", "Ivan"),
+                ("email", email),
+                ("password", password),
+                ("password_confirmation", password),
+            ],
+        )
+        .await
+    }
+
+    async fn send(&mut self, mut request: Request<Body>) -> TestResponse {
+        if !self.cookies.is_empty() {
+            let cookie = self
+                .cookies
+                .iter()
+                .map(|(name, value)| format!("{name}={value}"))
+                .collect::<Vec<_>>()
+                .join("; ");
+            request
+                .headers_mut()
+                .insert(header::COOKIE, cookie.parse().unwrap());
+        }
+
+        let response = self.app.clone().oneshot(request).await.unwrap();
+
+        for set_cookie in response.headers().get_all(header::SET_COOKIE) {
+            let raw = set_cookie.to_str().unwrap();
+            let pair = raw.split(';').next().unwrap();
+            let (name, value) = pair.split_once('=').unwrap();
+            if value.is_empty() || raw.to_lowercase().contains("max-age=0") {
+                self.cookies.remove(name);
+            } else {
+                self.cookies.insert(name.to_string(), value.to_string());
+            }
+        }
+
+        let status = response.status();
+        let location = response
+            .headers()
+            .get(header::LOCATION)
+            .map(|v| v.to_str().unwrap().to_string());
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        TestResponse {
+            status,
+            location,
+            body: String::from_utf8(bytes.to_vec()).unwrap(),
+        }
+    }
 }

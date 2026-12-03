@@ -6,7 +6,7 @@
 //! yang dilempar, jadi compiler memaksa kita menanganinya.
 
 use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
+use axum::response::{IntoResponse, Redirect, Response};
 
 /// Semua error yang bisa dikembalikan handler.
 #[derive(Debug, thiserror::Error)]
@@ -15,9 +15,17 @@ pub enum AppError {
     #[error("tidak ditemukan")]
     NotFound,
 
+    /// Belum login. Pengguna diarahkan ke halaman login.
+    #[error("belum login")]
+    Unauthorized,
+
     /// Error dari database. Diperlakukan sebagai error internal (HTTP 500).
     #[error(transparent)]
     Database(#[from] sqlx::Error),
+
+    /// Error saat membaca atau menulis session (HTTP 500).
+    #[error(transparent)]
+    Session(#[from] tower_sessions::session::Error),
 
     /// Error tak terduga lainnya. Detailnya hanya ditulis ke log,
     /// pengguna cukup melihat pesan umum (HTTP 500).
@@ -32,8 +40,16 @@ impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let (status, message) = match &self {
             AppError::NotFound => (StatusCode::NOT_FOUND, "Halaman tidak ditemukan"),
+            AppError::Unauthorized => return Redirect::to("/login").into_response(),
             AppError::Database(err) => {
                 tracing::error!(error = ?err, "kesalahan database");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Terjadi kesalahan di server",
+                )
+            }
+            AppError::Session(err) => {
+                tracing::error!(error = ?err, "kesalahan session");
                 (
                     StatusCode::INTERNAL_SERVER_ERROR,
                     "Terjadi kesalahan di server",
@@ -54,6 +70,13 @@ impl IntoResponse for AppError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unauthorized_redirects_to_login() {
+        let response = AppError::Unauthorized.into_response();
+        assert_eq!(response.status(), StatusCode::SEE_OTHER);
+        assert_eq!(response.headers()["location"], "/login");
+    }
 
     #[test]
     fn not_found_maps_to_404() {

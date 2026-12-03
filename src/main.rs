@@ -4,7 +4,10 @@ use anyhow::Context;
 use rutin::build_app;
 use rutin::config::Config;
 use rutin::state::AppState;
+use std::time::Duration;
 use tokio::net::TcpListener;
+use tower_sessions::ExpiredDeletion;
+use tower_sessions_sqlx_store::SqliteStore;
 use tracing_subscriber::EnvFilter;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
@@ -29,7 +32,18 @@ async fn main() -> anyhow::Result<()> {
     let pool = rutin::db::connect(&config.database_url).await?;
     tracing::info!("database siap: {}", config.database_url);
 
-    let app = build_app(AppState::new(pool));
+    // Tugas latar belakang: hapus session kedaluwarsa setiap jam.
+    let session_store = SqliteStore::new(pool.clone());
+    tokio::spawn(async move {
+        if let Err(err) = session_store
+            .continuously_delete_expired(Duration::from_secs(60 * 60))
+            .await
+        {
+            tracing::error!(error = ?err, "pembersih session berhenti");
+        }
+    });
+
+    let app = build_app(AppState::new(pool, config.session_secure));
 
     let listener = TcpListener::bind(addr)
         .await

@@ -15,6 +15,7 @@ use anyhow::Context;
 use sqlx::SqlitePool;
 use sqlx::migrate::Migrator;
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
+use tower_sessions_sqlx_store::SqliteStore;
 
 /// Semua file di folder `migrations/`, ditanam ke dalam binary saat compile.
 pub static MIGRATOR: Migrator = sqlx::migrate!();
@@ -59,6 +60,12 @@ pub async fn connect(database_url: &str) -> anyhow::Result<SqlitePool> {
         .run(&pool)
         .await
         .context("gagal menjalankan migration")?;
+
+    // Tabel `tower_sessions` dibuat oleh library session-nya sendiri.
+    SqliteStore::new(pool.clone())
+        .migrate()
+        .await
+        .context("gagal membuat tabel session")?;
 
     Ok(pool)
 }
