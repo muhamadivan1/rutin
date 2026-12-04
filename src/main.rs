@@ -18,6 +18,13 @@ async fn main() -> anyhow::Result<()> {
     // memakai env asli), itu bukan error, jadi hasilnya sengaja diabaikan.
     let _ = dotenvy::dotenv();
 
+    // `rutin healthcheck`: periksa server yang sudah berjalan, lalu keluar.
+    // Exit code 0 = sehat, 1 = bermasalah (dibaca Docker HEALTHCHECK).
+    if std::env::args().nth(1).as_deref() == Some("healthcheck") {
+        let config = Config::from_env().context("gagal membaca konfigurasi")?;
+        return rutin::healthcheck::probe(rutin::healthcheck::target(config.addr())).await;
+    }
+
     tracing_subscriber::registry()
         .with(
             EnvFilter::try_from_default_env()

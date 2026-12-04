@@ -1,0 +1,27 @@
+# Menjalankan Rutin dengan Docker Compose:
+#   docker compose up -d --build
+# Lalu buka http://localhost:3000
+#
+# Database SQLite tersimpan di volume `rutin-data`, jadi tetap ada walaupun
+# container dihapus. Untuk menghapus data juga: docker compose down -v
+
+services:
+  app:
+    build: .
+    image: rutin:latest
+    container_name: rutin
+    ports:
+      - "3000:3000"
+    environment:
+      # Ubah ke "true" jika aplikasi diakses lewat HTTPS
+      # (cookie session hanya dikirim lewat koneksi aman).
+      SESSION_SECURE: "false"
+      RUST_LOG: rutin=info,tower_http=info
+    volumes:
+      - rutin-data:/data
+    restart: unless-stopped
+    # Waktu untuk menyelesaikan request yang sedang berjalan saat dihentikan.
+    stop_grace_period: 10s
+
+volumes:
+  rutin-data:

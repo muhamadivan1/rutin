@@ -1,0 +1,14 @@
+# Tidak perlu dikirim ke Docker saat build (mempercepat build dan
+# mencegah rahasia atau database lokal ikut masuk image).
+target/
+.git/
+.github/
+.claude/
+.vscode/
+.idea/
+.env
+*.db
+*.db-*
+data/
+docs/
+tests/

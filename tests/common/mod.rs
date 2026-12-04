@@ -49,13 +49,33 @@ pub struct TestClient {
 
 impl TestClient {
     pub async fn new() -> Self {
+        Self::with_secure_cookies(false).await
+    }
+
+    /// Seperti `new`, dengan pengaturan `SESSION_SECURE` tertentu.
+    pub async fn with_secure_cookies(secure: bool) -> Self {
         let pool = test_pool().await;
-        let app = build_app(AppState::new(pool.clone(), false));
+        let app = build_app(AppState::new(pool.clone(), secure));
         Self {
             app,
             pool,
             cookies: HashMap::new(),
         }
+    }
+
+    /// Salinan "browser" ini lengkap dengan cookie-nya, misalnya untuk
+    /// mensimulasikan cookie yang dicuri lalu dipakai di tempat lain.
+    pub fn clone_with_cookies(&self) -> Self {
+        Self {
+            app: self.app.clone(),
+            pool: self.pool.clone(),
+            cookies: self.cookies.clone(),
+        }
+    }
+
+    /// Nilai cookie session saat ini (jika ada).
+    pub fn session_id(&self) -> Option<&str> {
+        self.cookies.get("rutin_session").map(String::as_str)
     }
 
     /// "Browser" kedua yang memakai aplikasi dan database yang sama,
@@ -70,6 +90,17 @@ impl TestClient {
 
     pub async fn get(&mut self, uri: &str) -> TestResponse {
         let request = Request::builder().uri(uri).body(Body::empty()).unwrap();
+        self.send(request).await
+    }
+
+    /// GET dengan header `Cookie` tertentu, mengabaikan cookie yang tersimpan.
+    pub async fn get_with_cookie(&mut self, uri: &str, cookie: &str) -> TestResponse {
+        self.cookies.clear();
+        let request = Request::builder()
+            .uri(uri)
+            .header(header::COOKIE, cookie)
+            .body(Body::empty())
+            .unwrap();
         self.send(request).await
     }
 
