@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-#
 # Build multi-stage:
 #   1. builder : image Rust lengkap (compiler, gcc) untuk mengompilasi binary.
 #   2. runtime : Debian slim yang hanya berisi binary hasil build.
@@ -19,12 +17,9 @@ COPY src ./src
 COPY templates ./templates
 COPY migrations ./migrations
 
-# Cache mount menyimpan registry crate dan folder target di antara build,
-# jadi build ulang hanya mengompilasi kode yang berubah. Folder target tidak
-# ikut masuk image, karena itu binary disalin keluar dulu.
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/app/target \
-    cargo build --release --locked \
+# Tanpa fitur BuildKit khusus (cache mount) supaya bisa di-build di platform
+# mana pun, termasuk Render. Binary disalin ke lokasi tetap untuk tahap 2.
+RUN cargo build --release --locked \
     && cp target/release/rutin /usr/local/bin/rutin
 
 # ---------- Tahap 2: runtime ----------
@@ -50,7 +45,7 @@ WORKDIR /data
 USER rutin
 EXPOSE 3000
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=3 \
     CMD ["rutin", "healthcheck"]
 
 # Bentuk exec (array): binary menjadi PID 1 dan menerima SIGTERM dari
