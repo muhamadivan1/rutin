@@ -5,10 +5,9 @@ use axum::extract::State;
 use axum::response::Html;
 use tower_sessions::Session;
 
-use super::habits::HabitView;
 use super::layout::Layout;
+use super::view::{HabitView, TodayProgress, load_habit_views};
 use crate::auth::AuthUser;
-use crate::db::habits;
 use crate::domain::time;
 use crate::error::AppResult;
 use crate::state::AppState;
@@ -20,6 +19,9 @@ struct DashboardPage {
     today_label: String,
     today_habits: Vec<HabitView>,
     total_habits: usize,
+    progress: TodayProgress,
+    /// Dipakai partial `today_progress.html`; `false` di halaman penuh.
+    oob: bool,
 }
 
 /// GET /: hanya untuk pengguna yang sudah login (lihat `AuthUser`).
@@ -29,19 +31,17 @@ pub async fn show(
     AuthUser(user): AuthUser,
 ) -> AppResult<Html<String>> {
     let today = time::today();
-    let all = habits::list_for_user(&state.db, user.id).await?;
-    let total_habits = all.len();
-
-    let today_habits = all
-        .into_iter()
-        .filter(|habit| habit.schedule.is_scheduled(today))
-        .map(HabitView::from)
-        .collect();
+    let views = load_habit_views(&state.db, user.id, today).await?;
+    let total_habits = views.len();
+    let progress = TodayProgress::from_views(&views);
+    let today_habits = views.into_iter().filter(|v| v.scheduled_today).collect();
 
     super::render(&DashboardPage {
         layout: Layout::new(&user, &session).await?,
         today_label: time::format_date_long(today),
         today_habits,
         total_habits,
+        progress,
+        oob: false,
     })
 }

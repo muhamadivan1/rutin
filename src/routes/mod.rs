@@ -1,10 +1,12 @@
 //! Daftar route aplikasi, setara `routes/web.php` di Laravel.
 
 mod auth;
+mod checkins;
 mod dashboard;
 mod habit_form;
 mod habits;
 mod layout;
+mod view;
 
 use anyhow::Context;
 use askama::Template;
@@ -43,6 +45,8 @@ pub fn router(state: AppState) -> Router {
         .route("/habits/{id}", post(habits::update))
         .route("/habits/{id}/edit", get(habits::edit))
         .route("/habits/{id}/delete", post(habits::delete))
+        .route("/habits/{id}/checkin", post(checkins::check_in))
+        .route("/habits/{id}/checkin/undo", post(checkins::undo))
         .route("/health", get(health))
         .fallback(not_found)
         .layer(session_layer)

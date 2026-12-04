@@ -6,6 +6,7 @@
 //! - jika belum, handler **tidak dijalankan** dan pengguna diarahkan ke /login.
 
 use axum::extract::FromRequestParts;
+use axum::http::HeaderMap;
 use axum::http::request::Parts;
 use tower_sessions::Session;
 
@@ -17,6 +18,14 @@ use crate::state::AppState;
 #[derive(Debug, Clone)]
 pub struct AuthUser(pub User);
 
+/// Apakah request ini dikirim oleh HTMX? HTMX selalu menambahkan
+/// header `HX-Request: true` pada request yang ia buat.
+pub fn is_htmx(headers: &HeaderMap) -> bool {
+    headers
+        .get("hx-request")
+        .is_some_and(|value| value == "true")
+}
+
 impl FromRequestParts<AppState> for AuthUser {
     type Rejection = AppError;
 
@@ -24,12 +33,13 @@ impl FromRequestParts<AppState> for AuthUser {
         parts: &mut Parts,
         state: &AppState,
     ) -> Result<Self, Self::Rejection> {
+        let htmx = is_htmx(&parts.headers);
         let session = Session::from_request_parts(parts, state)
             .await
             .map_err(|(_, message)| AppError::Internal(anyhow::anyhow!(message)))?;
 
         let Some(user_id) = super::current_user_id(&session).await? else {
-            return Err(AppError::Unauthorized);
+            return Err(AppError::Unauthorized { htmx });
         };
 
         match users::find_by_id(&state.db, user_id).await? {
@@ -37,7 +47,7 @@ impl FromRequestParts<AppState> for AuthUser {
             None => {
                 // Session menunjuk ke pengguna yang sudah tidak ada.
                 super::log_out(&session).await?;
-                Err(AppError::Unauthorized)
+                Err(AppError::Unauthorized { htmx })
             }
         }
     }

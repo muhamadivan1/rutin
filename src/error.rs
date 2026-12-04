@@ -16,8 +16,18 @@ pub enum AppError {
     NotFound,
 
     /// Belum login. Pengguna diarahkan ke halaman login.
+    ///
+    /// `htmx: true` jika request dikirim HTMX (bukan navigasi biasa).
+    /// Redirect biasa tidak bisa dipakai di situ: HTMX akan mengikuti
+    /// redirect diam-diam lalu menempelkan halaman login *di dalam* baris
+    /// habit. Karena itu dipakai header `HX-Redirect` yang menyuruh
+    /// browser pindah halaman sepenuhnya.
     #[error("belum login")]
-    Unauthorized,
+    Unauthorized { htmx: bool },
+
+    /// Permintaan valid secara format, tapi tidak bisa diproses (HTTP 422).
+    #[error("{0}")]
+    Unprocessable(String),
 
     /// Error dari database. Diperlakukan sebagai error internal (HTTP 500).
     #[error(transparent)]
@@ -36,34 +46,34 @@ pub enum AppError {
 /// Singkatan supaya handler cukup menulis `AppResult<Html<String>>`.
 pub type AppResult<T> = Result<T, AppError>;
 
+const SERVER_ERROR: &str = "Terjadi kesalahan di server";
+
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
-        let (status, message) = match &self {
-            AppError::NotFound => (StatusCode::NOT_FOUND, "Halaman tidak ditemukan"),
-            AppError::Unauthorized => return Redirect::to("/login").into_response(),
+        match self {
+            AppError::NotFound => {
+                (StatusCode::NOT_FOUND, "Halaman tidak ditemukan").into_response()
+            }
+            AppError::Unauthorized { htmx: false } => Redirect::to("/login").into_response(),
+            AppError::Unauthorized { htmx: true } => {
+                (StatusCode::UNAUTHORIZED, [("HX-Redirect", "/login")]).into_response()
+            }
+            AppError::Unprocessable(message) => {
+                (StatusCode::UNPROCESSABLE_ENTITY, message).into_response()
+            }
             AppError::Database(err) => {
                 tracing::error!(error = ?err, "kesalahan database");
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    "Terjadi kesalahan di server",
-                )
+                (StatusCode::INTERNAL_SERVER_ERROR, SERVER_ERROR).into_response()
             }
             AppError::Session(err) => {
                 tracing::error!(error = ?err, "kesalahan session");
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    "Terjadi kesalahan di server",
-                )
+                (StatusCode::INTERNAL_SERVER_ERROR, SERVER_ERROR).into_response()
             }
             AppError::Internal(err) => {
                 tracing::error!(error = ?err, "kesalahan internal");
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    "Terjadi kesalahan di server",
-                )
+                (StatusCode::INTERNAL_SERVER_ERROR, SERVER_ERROR).into_response()
             }
-        };
-        (status, message).into_response()
+        }
     }
 }
 
@@ -73,9 +83,22 @@ mod tests {
 
     #[test]
     fn unauthorized_redirects_to_login() {
-        let response = AppError::Unauthorized.into_response();
+        let response = AppError::Unauthorized { htmx: false }.into_response();
         assert_eq!(response.status(), StatusCode::SEE_OTHER);
         assert_eq!(response.headers()["location"], "/login");
+    }
+
+    #[test]
+    fn unauthorized_htmx_uses_hx_redirect_header() {
+        let response = AppError::Unauthorized { htmx: true }.into_response();
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+        assert_eq!(response.headers()["hx-redirect"], "/login");
+    }
+
+    #[test]
+    fn unprocessable_maps_to_422() {
+        let response = AppError::Unprocessable("tidak bisa".into()).into_response();
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
     }
 
     #[test]

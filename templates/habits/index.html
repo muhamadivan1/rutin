@@ -32,7 +32,11 @@
         </div>
         <div class="min-w-0 flex-1">
             <p class="truncate font-semibold text-slate-900">{{ habit.name }}</p>
-            <p class="text-sm text-slate-500">{{ habit.schedule }}</p>
+            <p class="flex flex-wrap gap-x-3 text-sm text-slate-500">
+                <span>{{ habit.schedule }}</span>
+                <span class="{% if habit.current_streak > 0 %}font-semibold text-orange-600{% endif %}">🔥 {{ habit.current_streak }}</span>
+                <span class="text-slate-400">Terbaik {{ habit.longest_streak }}</span>
+            </p>
             {% if let Some(description) = habit.description %}
             <p class="mt-1 truncate text-sm text-slate-400">{{ description }}</p>
             {% endif %}

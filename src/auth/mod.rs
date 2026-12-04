@@ -5,7 +5,7 @@ pub mod password;
 
 use tower_sessions::Session;
 
-pub use extractor::AuthUser;
+pub use extractor::{AuthUser, is_htmx};
 
 /// Kunci di session tempat id pengguna yang login disimpan.
 pub const USER_ID_KEY: &str = "user_id";

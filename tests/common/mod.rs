@@ -8,7 +8,7 @@ use std::collections::HashMap;
 
 use axum::Router;
 use axum::body::Body;
-use axum::http::{Request, StatusCode, header};
+use axum::http::{HeaderMap, Request, StatusCode, header};
 use http_body_util::BodyExt;
 use rutin::build_app;
 use rutin::db::users::{self, User};
@@ -35,6 +35,7 @@ pub async fn create_user(pool: &SqlitePool, email: &str) -> User {
 pub struct TestResponse {
     pub status: StatusCode,
     pub location: Option<String>,
+    pub headers: HeaderMap,
     pub body: String,
 }
 
@@ -79,6 +80,17 @@ impl TestClient {
             .uri(uri)
             .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
             .body(Body::from(body))
+            .unwrap();
+        self.send(request).await
+    }
+
+    /// POST tanpa body, seperti yang dikirim HTMX (header `HX-Request: true`).
+    pub async fn post_htmx(&mut self, uri: &str) -> TestResponse {
+        let request = Request::builder()
+            .method("POST")
+            .uri(uri)
+            .header("HX-Request", "true")
+            .body(Body::empty())
             .unwrap();
         self.send(request).await
     }
@@ -128,10 +140,12 @@ impl TestClient {
             .headers()
             .get(header::LOCATION)
             .map(|v| v.to_str().unwrap().to_string());
+        let headers = response.headers().clone();
         let bytes = response.into_body().collect().await.unwrap().to_bytes();
         TestResponse {
             status,
             location,
+            headers,
             body: String::from_utf8(bytes.to_vec()).unwrap(),
         }
     }

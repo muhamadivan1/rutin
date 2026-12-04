@@ -21,33 +21,12 @@ use tower_sessions::Session;
 
 use super::habit_form::{FormOptions, HabitForm, HabitFormErrors};
 use super::layout::{Layout, flash};
+use super::view::{HabitView, load_habit_views};
 use crate::auth::AuthUser;
-use crate::db::habits::{self, Habit};
+use crate::db::habits;
+use crate::domain::time;
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
-
-/// Data satu habit untuk ditampilkan di daftar.
-pub struct HabitView {
-    pub id: i64,
-    pub name: String,
-    pub description: Option<String>,
-    pub icon: String,
-    pub icon_bg: &'static str,
-    pub schedule: String,
-}
-
-impl From<Habit> for HabitView {
-    fn from(habit: Habit) -> Self {
-        Self {
-            id: habit.id,
-            icon_bg: habit.color.soft_class(),
-            schedule: habit.schedule.label(),
-            name: habit.name,
-            description: habit.description,
-            icon: habit.icon,
-        }
-    }
-}
 
 // ======================= Daftar =======================
 
@@ -64,10 +43,10 @@ pub async fn index(
     session: Session,
     AuthUser(user): AuthUser,
 ) -> AppResult<Html<String>> {
-    let habits = habits::list_for_user(&state.db, user.id).await?;
+    let habits = load_habit_views(&state.db, user.id, time::today()).await?;
     super::render(&IndexPage {
         layout: Layout::new(&user, &session).await?,
-        habits: habits.into_iter().map(HabitView::from).collect(),
+        habits,
     })
 }
 

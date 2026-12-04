@@ -4,10 +4,35 @@
 //! Handler wajib memastikan habit milik pengguna yang login terlebih dahulu
 //! (lewat `habits::find_for_user`).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 
 use chrono::{NaiveDate, Utc};
 use sqlx::SqlitePool;
+
+/// Tanggal check-in semua habit milik `user_id`, dikelompokkan per habit.
+///
+/// Satu query untuk semua habit, bukan satu query per habit
+/// (menghindari masalah "N+1 query", sama seperti `with()` di Eloquent).
+pub async fn dates_for_user(
+    pool: &SqlitePool,
+    user_id: i64,
+) -> sqlx::Result<HashMap<i64, BTreeSet<NaiveDate>>> {
+    let rows: Vec<(i64, NaiveDate)> = sqlx::query_as(
+        "SELECT c.habit_id, c.checked_on
+         FROM checkins c
+         JOIN habits h ON h.id = c.habit_id
+         WHERE h.user_id = ?",
+    )
+    .bind(user_id)
+    .fetch_all(pool)
+    .await?;
+
+    let mut by_habit: HashMap<i64, BTreeSet<NaiveDate>> = HashMap::new();
+    for (habit_id, date) in rows {
+        by_habit.entry(habit_id).or_default().insert(date);
+    }
+    Ok(by_habit)
+}
 
 /// Menandai habit selesai pada `date`.
 /// Mengembalikan `false` jika sudah pernah check-in di tanggal itu.
