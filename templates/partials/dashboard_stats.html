@@ -1,0 +1,19 @@
+{#- Ringkasan di dashboard. Variabel: `stats` (DashboardStats), `oob`.
+    Ikut dikirim ulang lewat hx-swap-oob setelah check-in. -#}
+<dl id="dashboard-stats" {% if oob %}hx-swap-oob="true"{% endif %}
+    class="mt-4 grid grid-cols-3 gap-3">
+    <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+        <dt class="text-xs font-medium text-slate-500">Minggu ini</dt>
+        <dd class="mt-1 text-2xl font-bold text-slate-900" data-stat="week-percent">{{ stats.week.percent() }}%</dd>
+        <p class="text-xs text-slate-400">{{ stats.week.done }} dari {{ stats.week.due }} hari</p>
+    </div>
+    <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+        <dt class="text-xs font-medium text-slate-500">Total check-in</dt>
+        <dd class="mt-1 text-2xl font-bold text-slate-900" data-stat="total-checkins">{{ stats.total_checkins }}</dd>
+    </div>
+    <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+        <dt class="text-xs font-medium text-slate-500">Streak terbaik</dt>
+        <dd class="mt-1 text-2xl font-bold {% if stats.best_streak > 0 %}text-orange-600{% else %}text-slate-900{% endif %}"
+            data-stat="best-streak">🔥 {{ stats.best_streak }}</dd>
+    </div>
+</dl>

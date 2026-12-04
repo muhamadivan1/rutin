@@ -31,7 +31,7 @@
             {{ habit.icon }}
         </div>
         <div class="min-w-0 flex-1">
-            <p class="truncate font-semibold text-slate-900">{{ habit.name }}</p>
+            <a href="/habits/{{ habit.id }}" class="block truncate font-semibold text-slate-900 hover:text-emerald-700 hover:underline">{{ habit.name }}</a>
             <p class="flex flex-wrap gap-x-3 text-sm text-slate-500">
                 <span>{{ habit.schedule }}</span>
                 <span class="{% if habit.current_streak > 0 %}font-semibold text-orange-600{% endif %}">🔥 {{ habit.current_streak }}</span>

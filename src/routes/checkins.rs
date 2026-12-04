@@ -17,7 +17,7 @@ use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Redirect, Response};
 
-use super::view::{HabitView, TodayProgress, load_habit_views};
+use super::view::{DashboardStats, HabitView, TodayProgress, load_habit_views};
 use crate::auth::{AuthUser, is_htmx};
 use crate::db::{checkins, habits};
 use crate::domain::time;
@@ -25,12 +25,13 @@ use crate::error::{AppError, AppResult};
 use crate::state::AppState;
 
 /// Balasan untuk HTMX: baris habit yang diperbarui, ditambah bar progres
-/// yang ditukar lewat `hx-swap-oob` (out-of-band, di luar target utama).
+/// dan ringkasan statistik yang ditukar lewat `hx-swap-oob` (out-of-band, di luar target utama).
 #[derive(Template)]
 #[template(path = "partials/checkin_response.html")]
 struct CheckinResponse {
     row: HabitView,
     progress: TodayProgress,
+    stats: DashboardStats,
     oob: bool,
 }
 
@@ -87,6 +88,7 @@ async fn set_done(
 
     let views = load_habit_views(&state.db, user_id, today).await?;
     let progress = TodayProgress::from_views(&views);
+    let stats = DashboardStats::from_views(&views);
     let row = views
         .into_iter()
         .find(|view| view.id == habit_id)
@@ -95,6 +97,7 @@ async fn set_done(
     Ok(super::render(&CheckinResponse {
         row,
         progress,
+        stats,
         oob: true,
     })?
     .into_response())

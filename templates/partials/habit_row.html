@@ -8,7 +8,8 @@
         {{ row.icon }}
     </div>
     <div class="min-w-0 flex-1">
-        <p class="truncate font-semibold {% if row.done_today %}text-slate-500 line-through decoration-slate-300{% else %}text-slate-900{% endif %}">{{ row.name }}</p>
+        <a href="/habits/{{ row.id }}" title="Lihat riwayat {{ row.name }}"
+           class="block truncate font-semibold hover:underline {% if row.done_today %}text-slate-500 line-through decoration-slate-300{% else %}text-slate-900{% endif %}">{{ row.name }}</a>
         <p class="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-slate-500">
             <span title="Streak saat ini" class="{% if row.current_streak > 0 %}font-semibold text-orange-600{% endif %}">
                 🔥 {{ row.current_streak }} hari

@@ -5,6 +5,7 @@
 //! | GET    | /habits              | `index`  | index     |
 //! | GET    | /habits/new          | `new`    | create    |
 //! | POST   | /habits              | `create` | store     |
+//! | GET    | /habits/{id}         | `show`   | show      |
 //! | GET    | /habits/{id}/edit    | `edit`   | edit      |
 //! | POST   | /habits/{id}         | `update` | update    |
 //! | POST   | /habits/{id}/delete  | `delete` | destroy   |
@@ -21,10 +22,10 @@ use tower_sessions::Session;
 
 use super::habit_form::{FormOptions, HabitForm, HabitFormErrors};
 use super::layout::{Layout, flash};
-use super::view::{HabitView, load_habit_views};
+use super::view::{HabitView, HeatmapView, load_habit_views};
 use crate::auth::AuthUser;
-use crate::db::habits;
-use crate::domain::time;
+use crate::db::{checkins, habits};
+use crate::domain::{heatmap, stats, time};
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
 
@@ -47,6 +48,40 @@ pub async fn index(
     super::render(&IndexPage {
         layout: Layout::new(&user, &session).await?,
         habits,
+    })
+}
+
+// ======================= Detail =======================
+
+#[derive(Template)]
+#[template(path = "habits/show.html")]
+struct ShowPage {
+    layout: Layout,
+    habit: HabitView,
+    heatmap: HeatmapView,
+}
+
+/// GET /habits/{id}: statistik dan heatmap 365 hari.
+pub async fn show(
+    State(state): State<AppState>,
+    session: Session,
+    AuthUser(user): AuthUser,
+    Path(id): Path<i64>,
+) -> AppResult<Html<String>> {
+    let habit = habits::find_for_user(&state.db, user.id, id)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    let dates = checkins::dates_for_habit(&state.db, habit.id).await?;
+    let today = time::today();
+
+    let start = stats::tracking_start(time::local_date(habit.created_at), &dates);
+    let heatmap = heatmap::build(habit.schedule, &dates, start, today);
+    let heatmap = HeatmapView::build(heatmap, habit.color.solid_class());
+
+    super::render(&ShowPage {
+        layout: Layout::new(&user, &session).await?,
+        habit: HabitView::build(habit, &dates, today),
+        heatmap,
     })
 }
 

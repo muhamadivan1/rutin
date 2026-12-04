@@ -42,7 +42,7 @@ pub fn router(state: AppState) -> Router {
         .route("/logout", post(auth::logout))
         .route("/habits", get(habits::index).post(habits::create))
         .route("/habits/new", get(habits::new))
-        .route("/habits/{id}", post(habits::update))
+        .route("/habits/{id}", get(habits::show).post(habits::update))
         .route("/habits/{id}/edit", get(habits::edit))
         .route("/habits/{id}/delete", post(habits::delete))
         .route("/habits/{id}/checkin", post(checkins::check_in))
