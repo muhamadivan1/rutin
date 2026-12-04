@@ -3,6 +3,7 @@
 mod auth;
 mod checkins;
 mod dashboard;
+mod export;
 mod habit_form;
 mod habits;
 mod layout;
@@ -47,6 +48,7 @@ pub fn router(state: AppState) -> Router {
         .route("/habits/{id}/delete", post(habits::delete))
         .route("/habits/{id}/checkin", post(checkins::check_in))
         .route("/habits/{id}/checkin/undo", post(checkins::undo))
+        .route("/export.csv", get(export::checkins_csv))
         .route("/health", get(health))
         .fallback(not_found)
         .layer(session_layer)

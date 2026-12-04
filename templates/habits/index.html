@@ -8,10 +8,19 @@
         <h1 class="text-2xl font-bold text-slate-900">Habit saya</h1>
         <p class="mt-1 text-sm text-slate-500">{{ habits.len() }} habit</p>
     </div>
-    <a href="/habits/new"
-       class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
-        + Habit baru
-    </a>
+    <div class="flex shrink-0 items-center gap-2">
+        {% if !habits.is_empty() %}
+        <a href="/export.csv" download
+           title="Unduh semua riwayat check-in sebagai file CSV"
+           class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 hover:text-slate-900">
+            ⬇ Ekspor CSV
+        </a>
+        {% endif %}
+        <a href="/habits/new"
+           class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
+            + Habit baru
+        </a>
+    </div>
 </div>
 
 {% if habits.is_empty() %}

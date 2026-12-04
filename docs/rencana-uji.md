@@ -11,8 +11,8 @@
 ```mermaid
 flowchart TB
     E2E["Skenario end-to-end<br/>1 test · journey_test.rs"]
-    INT["Integration test<br/>68 test · folder tests/"]
-    UNIT["Unit test<br/>95 test · modul test di src/"]
+    INT["Integration test<br/>74 test · folder tests/"]
+    UNIT["Unit test<br/>100 test · modul test di src/"]
     MAN["Uji manual di browser<br/>checklist bagian 6"]
     UNIT --> INT --> E2E --> MAN
 ```
@@ -39,7 +39,7 @@ cargo fmt --check                # format kode
 cargo clippy --all-targets -- -D warnings  # lint, peringatan dianggap error
 ```
 
-## 4. Unit Test (95)
+## 4. Unit Test (100)
 
 | Modul | Jumlah | Yang dicakup |
 |---|---|---|
@@ -51,13 +51,14 @@ cargo clippy --all-targets -- -D warnings  # lint, peringatan dianggap error
 | `domain::habit` | 4 | Warna dan ikon yang diizinkan |
 | `routes::habit_form` | 9 | Validasi form habit (nama, deskripsi, ikon, warna, hari) |
 | `routes::auth` | 8 | Validasi registrasi, normalisasi email |
+| `routes::export` | 5 | Urutan baris, escape koma dan kutip, BOM UTF-8, netralisasi rumus (*CSV injection*) |
 | `routes::view` | 4 | Persentase progres, tooltip heatmap |
 | `config` | 4 | Nilai default, nilai tidak valid ditolak |
 | `error` | 5 | Pemetaan error ke status HTTP (303, 401 + `HX-Redirect`, 404, 422, 500) |
 | `auth::password` | 4 | Hash argon2, verifikasi benar/salah, hash rusak |
 | `healthcheck` | 2 | Alamat `0.0.0.0` dihubungi lewat `127.0.0.1` |
 
-## 5. Integration Test (68)
+## 5. Integration Test (74)
 
 | File | Jumlah | Skenario utama |
 |---|---|---|
@@ -66,6 +67,7 @@ cargo clippy --all-targets -- -D warnings  # lint, peringatan dianggap error
 | `habits_test.rs` | 11 | Tambah/ubah/hapus habit, flash sekali tampil, validasi 422 dengan isian tetap, habit orang lain 404, dashboard hanya habit terjadwal hari ini |
 | `checkins_test.rs` | 9 | Check-in HTMX membalas potongan HTML + OOB, idempoten, batal, form biasa redirect, tolak hari tak terjadwal (422) dan habit orang lain (404), tamu HTMX mendapat `HX-Redirect` |
 | `stats_test.rs` | 8 | Halaman detail, status sel heatmap, 365 hari, tingkat keberhasilan, statistik dashboard diperbarui OOB |
+| `export_test.rs` | 6 | Header unduhan (`Content-Type`, `Content-Disposition`, `no-store`), isi dan urutan, hanya data sendiri, rumus dinetralkan, tamu ditolak |
 | `security_test.rs` | 5 | Cookie `HttpOnly` + `SameSite=Lax`, `Secure` mengikuti konfigurasi, id session berganti saat login, cookie lama mati setelah logout, cookie palsu ditolak |
 | `health_test.rs` | 3 | `/health` 200 JSON, tamu diarahkan ke login, 404 |
 | `healthcheck_test.rs` | 3 | Perintah `rutin healthcheck` terhadap server sungguhan: sehat, tidak ada server, server membalas 500 |

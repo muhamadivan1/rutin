@@ -20,6 +20,7 @@
   - hari ini yang belum di-check-in belum dianggap putus sampai hari berganti;
   - batas hari mengikuti zona waktu Asia/Jakarta.
 - **Heatmap 365 hari** per habit, dengan tooltip tanggal berbahasa Indonesia.
+- **Ekspor CSV** seluruh riwayat check-in (aman dari *CSV injection*, terbaca benar di Excel).
 - **Dashboard**: habit hari ini, progres hari ini, persentase minggu ini, total check-in, dan streak terbaik.
 - Tetap berfungsi **tanpa JavaScript** (progressive enhancement).
 
@@ -90,13 +91,13 @@ Buka http://localhost:3000. Data tersimpan di volume `rutin-data`.
 ## Pengujian
 
 ```bash
-cargo test                                   # 163 test
+cargo test                                   # 174 test
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 ```
 
-- **95 unit test**, termasuk 22 test untuk aturan streak: hari tidak terjadwal, pergantian bulan dan tahun, 29 Februari, dan check-in yang dibatalkan.
-- **68 integration test** memakai SQLite in-memory: auth, CRUD habit, check-in HTMX, heatmap, keamanan session, dan satu skenario end-to-end.
+- **100 unit test**, termasuk 22 test untuk aturan streak: hari tidak terjadwal, pergantian bulan dan tahun, 29 Februari, dan check-in yang dibatalkan.
+- **74 integration test** memakai SQLite in-memory: auth, CRUD habit, check-in HTMX, heatmap, ekspor CSV, keamanan session, dan satu skenario end-to-end.
 
 Semuanya dijalankan otomatis oleh GitHub Actions di setiap push, termasuk build image Docker dan pemeriksaan healthcheck container. Detail ada di [docs/rencana-uji.md](docs/rencana-uji.md).
 
@@ -132,4 +133,4 @@ docs/                # PRD, UML, ERD, BPMN, arsitektur, rencana uji
 
 ## Rencana Berikutnya
 
-Pengingat lewat bot Telegram, ekspor CSV, REST API + OpenAPI, dan mode gelap.
+Mode gelap, REST API + OpenAPI, dan pengingat lewat bot Telegram.

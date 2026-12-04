@@ -47,6 +47,9 @@ argon2 = { version = "0.5", features = ["std"] } # std: salt acak dari OS
 # Template HTML (dicek saat compile)
 askama = "0.14"
 
+# Ekspor data ke CSV (escape koma, kutip, dan baris baru dengan benar)
+csv = "1"
+
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"
