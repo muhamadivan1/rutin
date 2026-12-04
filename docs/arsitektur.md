@@ -24,7 +24,7 @@ flowchart LR
     CDN["CDN<br/>Tailwind, HTMX"]
 
     UI -- "GET halaman" --> MW
-    HX -- "POST/DELETE check-in" --> MW
+    HX -- "POST check-in / undo" --> MW
     MW --> RT
     RT --> DB
     RT --> DOM
@@ -106,4 +106,6 @@ flowchart LR
 
 - Image Docker dibangun **multi-stage**: tahap build memakai image Rust, tahap akhir hanya berisi binary (template Askama dan migration sudah tertanam di dalam binary saat compile), sehingga ukurannya kecil.
 - File SQLite disimpan di volume agar data tidak hilang saat container diganti.
-- Detail ditulis di Tahap 7 dan 8.
+- Pemeriksaan kesehatan: endpoint `GET /health` (ikut memeriksa database) dan perintah `rutin healthcheck` untuk `HEALTHCHECK` Docker, tanpa perlu `curl` di image.
+- CI (`.github/workflows/ci.yml`): format, clippy, test, lalu build image dan menunggu container berstatus healthy.
+- Demo di-deploy ke Render paket Free lewat [`render.yaml`](../render.yaml). Paket ini tidak punya disk persisten, jadi data demo bisa ter-reset. Langkahnya ada di [deploy.md](deploy.md).
