@@ -1,5 +1,6 @@
 //! Autentikasi: hash password, session, dan extractor pengguna login.
 
+pub mod api_token;
 pub mod extractor;
 pub mod password;
 

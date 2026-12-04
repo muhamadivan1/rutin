@@ -4,11 +4,12 @@ mod auth;
 mod checkins;
 mod dashboard;
 mod export;
-mod habit_form;
+pub(crate) mod habit_form;
 mod habits;
 mod layout;
 mod theme;
-mod view;
+mod tokens;
+pub(crate) mod view;
 
 use anyhow::Context;
 use askama::Template;
@@ -51,7 +52,10 @@ pub fn router(state: AppState) -> Router {
         .route("/habits/{id}/checkin/undo", post(checkins::undo))
         .route("/export.csv", get(export::checkins_csv))
         .route("/theme", post(theme::set))
+        .route("/settings/tokens", get(tokens::index).post(tokens::create))
+        .route("/settings/tokens/{id}/delete", post(tokens::delete))
         .route("/health", get(health))
+        .nest("/api", crate::api::router())
         .fallback(not_found)
         .layer(session_layer)
         .layer(TraceLayer::new_for_http())

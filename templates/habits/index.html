@@ -3,12 +3,12 @@
 {% block title %}Habit{% endblock %}
 
 {% block content %}
-<div class="flex items-center justify-between gap-4">
+<div class="flex flex-wrap items-center justify-between gap-4">
     <div>
-        <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100">Habit saya</h1>
+        <h1 class="whitespace-nowrap text-2xl font-bold text-slate-900 dark:text-slate-100">Habit saya</h1>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ habits.len() }} habit</p>
     </div>
-    <div class="flex shrink-0 items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
         {% if !habits.is_empty() %}
         <a href="/export.csv" download
            title="Unduh semua riwayat check-in sebagai file CSV"
@@ -16,6 +16,11 @@
             ⬇ Ekspor CSV
         </a>
         {% endif %}
+        <a href="/settings/tokens"
+           title="Token untuk mengakses data lewat REST API"
+           class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white">
+            🔑 API
+        </a>
         <a href="/habits/new"
            class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
             + Habit baru

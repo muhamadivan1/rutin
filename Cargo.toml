@@ -8,7 +8,7 @@ publish = false
 
 [dependencies]
 # Web framework dan runtime async
-axum = "0.8"
+axum = { version = "0.8", features = ["macros"] } # macros: #[derive(FromRequest)]
 # Form extractor yang mendukung checkbox bernama sama (days=mon&days=wed)
 axum-extra = { version = "0.10", features = ["form"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
@@ -27,7 +27,7 @@ anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 
 # Tanggal dan zona waktu
-chrono = "0.4"
+chrono = { version = "0.4", features = ["serde"] } # serde: tanggal ke JSON (format ISO 8601)
 chrono-tz = "0.10"
 
 # Database SQLite (SQLite ikut di-compile ke dalam binary, tidak perlu instal terpisah)
@@ -49,6 +49,10 @@ askama = "0.14"
 
 # Ekspor data ke CSV (escape koma, kutip, dan baris baru dengan benar)
 csv = "1"
+
+# REST API: hash token API (SHA-256) dan dokumen OpenAPI yang dibuat dari kode
+sha2 = "0.10"
+utoipa = { version = "5", features = ["chrono"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

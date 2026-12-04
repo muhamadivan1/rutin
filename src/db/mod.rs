@@ -4,6 +4,7 @@
 //! tetapi ditulis dengan SQL biasa. Query selalu memakai parameter `?`
 //! (bukan string yang disambung), jadi aman dari SQL injection.
 
+pub mod api_tokens;
 pub mod checkins;
 pub mod habits;
 pub mod users;

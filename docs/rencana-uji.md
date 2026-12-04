@@ -39,7 +39,7 @@ cargo fmt --check                # format kode
 cargo clippy --all-targets -- -D warnings  # lint, peringatan dianggap error
 ```
 
-## 4. Unit Test (103)
+## 4. Unit Test (117)
 
 | Modul | Jumlah | Yang dicakup |
 |---|---|---|
@@ -56,10 +56,13 @@ cargo clippy --all-targets -- -D warnings  # lint, peringatan dianggap error
 | `routes::view` | 4 | Persentase progres, tooltip heatmap |
 | `config` | 4 | Nilai default, nilai tidak valid ditolak |
 | `error` | 5 | Pemetaan error ke status HTTP (303, 401 + `HX-Redirect`, 404, 422, 500) |
+| `auth::api_token` | 4 | Bentuk token `rutin_` + 64 hex, unik, hash SHA-256 deterministik, awalan tampilan, format rusak ditolak |
+| `routes::tokens` | 2 | Validasi nama token, waktu ditampilkan dalam WIB |
+| `api` (error, extract, schema, dokumen) | 8 | Error JSON + `WWW-Authenticate`, detail 500 disembunyikan, parsing header Bearer, `HabitRequest` memakai validasi form web, dokumen OpenAPI memuat semua endpoint dan skema bearer |
 | `auth::password` | 4 | Hash argon2, verifikasi benar/salah, hash rusak |
 | `healthcheck` | 2 | Alamat `0.0.0.0` dihubungi lewat `127.0.0.1` |
 
-## 5. Integration Test (80)
+## 5. Integration Test (95)
 
 | File | Jumlah | Skenario utama |
 |---|---|---|
@@ -70,6 +73,7 @@ cargo clippy --all-targets -- -D warnings  # lint, peringatan dianggap error
 | `stats_test.rs` | 8 | Halaman detail, status sel heatmap, 365 hari, tingkat keberhasilan, statistik dashboard diperbarui OOB |
 | `export_test.rs` | 6 | Header unduhan (`Content-Type`, `Content-Disposition`, `no-store`), isi dan urutan, hanya data sendiri, rumus dinetralkan, tamu ditolak |
 | `theme_test.rs` | 6 | Cookie tema diset dan kembali ke halaman asal, nilai tak dikenal 422, Referer asing diarahkan aman, flag `Secure`, script dan pilihan tema ada di halaman |
+| `api_test.rs` | 15 | Tanpa token/token salah/dicabut → 401, cookie session saja tidak cukup, CRUD habit + `Location`, validasi per field, JSON rusak 400/415, data pengguna lain 404, check-in hari ini idempoten, hari tak terjadwal 422, `/api/openapi.json` dan `/api/docs`, halaman token (tampil sekali, `no-store`, batas 10, cabut, milik orang lain 404) |
 | `security_test.rs` | 5 | Cookie `HttpOnly` + `SameSite=Lax`, `Secure` mengikuti konfigurasi, id session berganti saat login, cookie lama mati setelah logout, cookie palsu ditolak |
 | `health_test.rs` | 3 | `/health` 200 JSON, tamu diarahkan ke login, 404 |
 | `healthcheck_test.rs` | 3 | Perintah `rutin healthcheck` terhadap server sungguhan: sehat, tidak ada server, server membalas 500 |
@@ -82,7 +86,7 @@ cargo clippy --all-targets -- -D warnings  # lint, peringatan dianggap error
 | Unit test streak: biasa, putus, tak terjadwal, bulan/tahun, dibatalkan | `domain::streak` (22 test) |
 | Integration test route utama | `auth_test`, `habits_test`, `checkins_test`, `stats_test` |
 | `fmt` dan `clippy` bersih | Dijalankan di CI (`.github/workflows/ci.yml`) |
-| Pengguna data terisolasi | `users_cannot_touch_other_users_habits`, `other_users_habits_return_404`, `cannot_check_in_other_users_habit`, `detail_page_is_private` |
+| Pengguna data terisolasi | `other_users_habits_are_invisible` (API), `users_cannot_touch_other_users_habits`, `other_users_habits_return_404`, `cannot_check_in_other_users_habit`, `detail_page_is_private` |
 | Tidak ada `unwrap()` di kode produksi | Lint `clippy::unwrap_used = "warn"` + `-D warnings` di CI (test boleh lewat `clippy.toml`) |
 
 ## 7. Checklist Uji Manual
@@ -100,6 +104,7 @@ Dilakukan sebelum rilis, di browser desktop dan lebar layar ponsel (375 px).
 | M7 | Matikan JavaScript, klik centang | Form tetap terkirim, halaman dimuat ulang dengan status benar |
 | M8 | Logout lalu tekan tombol Back | Tetap diarahkan ke login saat berinteraksi |
 | M10 | Pilih 🌙 lalu muat ulang halaman | Halaman langsung gelap tanpa kedipan putih; pilihan tetap setelah pindah halaman |
+| M11 | Buat token di `/settings/tokens`, coba di `/api/docs` (tombol Authorize) | Token tampil sekali; `GET /api/v1/habits` membalas 200 berisi habit sendiri; setelah token dicabut membalas 401 |
 | M9 | Tampilan 375 px | Tidak ada elemen terpotong; heatmap bisa digeser, otomatis menampilkan minggu terbaru |
 
 ## 8. Di Luar Cakupan

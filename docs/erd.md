@@ -9,6 +9,7 @@ Migration dijalankan otomatis saat aplikasi start (`src/db/mod.rs`).
 erDiagram
     users ||--o{ habits : "memiliki"
     habits ||--o{ checkins : "dicatat"
+    users ||--o{ api_tokens : "memiliki"
 
     users {
         INTEGER id PK
@@ -35,6 +36,16 @@ erDiagram
         INTEGER habit_id FK "ON DELETE CASCADE"
         TEXT checked_on "YYYY-MM-DD, WIB"
         TEXT created_at "RFC 3339, UTC"
+    }
+
+    api_tokens {
+        INTEGER id PK
+        INTEGER user_id FK "ON DELETE CASCADE"
+        TEXT name "1-50 karakter"
+        TEXT token_hash UK "SHA-256 hex"
+        TEXT prefix "rutin_ + 6 karakter"
+        TEXT created_at "RFC 3339, UTC"
+        TEXT last_used_at "NULL jika belum dipakai"
     }
 ```
 
@@ -75,8 +86,20 @@ Index: `idx_habits_user_id` untuk mempercepat "semua habit milik pengguna X".
 
 Constraint `UNIQUE (habit_id, checked_on)`: satu habit maksimal satu check-in per hari. Constraint ini sekaligus menjadi index untuk query berdasarkan `habit_id`.
 
-## 3. Bitmask `schedule_days`
+### `api_tokens` (Tahap 11)
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `user_id` | INTEGER FK → `users.id` | Token ikut terhapus jika pengguna dihapus |
+| `name` | TEXT | Label dari pengguna, `CHECK` 1–50 karakter |
+| `token_hash` | TEXT UNIQUE | SHA-256 dari token. Token asli tidak pernah disimpan |
+| `prefix` | TEXT | Awal token (`rutin_3f9a1c`) supaya pengguna bisa mengenali tokennya |
+| `created_at` | TEXT | Waktu UTC |
+| `last_used_at` | TEXT NULL | Diperbarui setiap request API yang berhasil |
 
+Index: `idx_api_tokens_user_id`. Token berisi 32 byte acak, jadi SHA-256 (cepat) sudah cukup; argon2 yang sengaja lambat hanya perlu untuk password buatan manusia. Maksimal 10 token per pengguna (dibatasi di aplikasi).
+
+## 3. Bitmask `schedule_days`
 | Hari | Sen | Sel | Rab | Kam | Jum | Sab | Min |
 |---|---|---|---|---|---|---|---|
 | Bit | 0 | 1 | 2 | 3 | 4 | 5 | 6 |

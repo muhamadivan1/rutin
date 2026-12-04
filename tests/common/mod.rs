@@ -144,6 +144,29 @@ impl TestClient {
         self.send(request).await
     }
 
+    /// Request REST API: `token` dikirim sebagai `Authorization: Bearer`,
+    /// `json` (jika ada) sebagai body `application/json`.
+    pub async fn api(
+        &mut self,
+        method: &str,
+        uri: &str,
+        token: Option<&str>,
+        json: Option<&str>,
+    ) -> TestResponse {
+        let mut builder = Request::builder().method(method).uri(uri);
+        if let Some(token) = token {
+            builder = builder.header(header::AUTHORIZATION, format!("Bearer {token}"));
+        }
+        let body = match json {
+            Some(json) => {
+                builder = builder.header(header::CONTENT_TYPE, "application/json");
+                Body::from(json.to_string())
+            }
+            None => Body::empty(),
+        };
+        self.send(builder.body(body).unwrap()).await
+    }
+
     /// Mendaftar lewat form; setelah ini client dalam keadaan login.
     pub async fn register(&mut self, email: &str, password: &str) -> TestResponse {
         self.post_form(

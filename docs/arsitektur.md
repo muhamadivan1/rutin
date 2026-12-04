@@ -2,7 +2,7 @@
 
 ## 1. Gambaran Umum
 
-Rutin adalah aplikasi **monolit server-side rendering**. Server Rust merender HTML lengkap memakai template Askama. HTMX di browser mengirim request kecil (misalnya check-in) dan menukar sebagian halaman dengan potongan HTML dari server. Tidak ada SPA dan tidak ada build JavaScript.
+Rutin adalah aplikasi **monolit server-side rendering**. Server Rust merender HTML lengkap memakai template Askama. HTMX di browser mengirim request kecil (misalnya check-in) dan menukar sebagian halaman dengan potongan HTML dari server. Tidak ada SPA dan tidak ada build JavaScript. Sejak Tahap 11 ada juga REST API JSON (`/api/v1`) untuk skrip dan aplikasi lain, memakai token Bearer, bukan cookie.
 
 ```mermaid
 flowchart LR
@@ -15,13 +15,15 @@ flowchart LR
         direction TB
         MW["Middleware<br/>trace, session, auth"]
         RT["routes/<br/>handler HTTP"]
+        API["api/<br/>handler JSON + OpenAPI"]
         TPL["templates/<br/>Askama"]
         DOM["domain/<br/>streak, jadwal, statistik, heatmap"]
         DB["db/<br/>query SQLx"]
     end
 
-    SQLITE[("SQLite<br/>users, habits,<br/>checkins, sessions")]
+    SQLITE[("SQLite<br/>users, habits,<br/>checkins, sessions,<br/>api_tokens")]
     CDN["CDN<br/>Tailwind, HTMX"]
+    CLI["Skrip / aplikasi lain<br/>(curl, Shortcuts)"]
 
     UI -- "GET halaman" --> MW
     HX -- "POST check-in / undo" --> MW
@@ -29,6 +31,9 @@ flowchart LR
     RT --> DB
     RT --> DOM
     RT --> TPL
+    CLI -- "JSON + Bearer token" --> API
+    API --> DB
+    API --> DOM
     TPL -- "HTML penuh / potongan" --> UI
     DB --> SQLITE
     UI -. "unduh aset" .-> CDN
@@ -40,15 +45,16 @@ flowchart LR
 |---|---|---|---|
 | Entry point | `src/main.rs` | Baca config, siapkan log, buka port, graceful shutdown | `public/index.php` + `bootstrap/app.php` |
 | Router | `src/routes/mod.rs` | Daftar URL dan middleware | `routes/web.php` |
+| API | `src/api/` | Endpoint JSON `/api/v1`, extractor token Bearer, error JSON, dokumen OpenAPI (utoipa) | `routes/api.php` + API Resource + Sanctum |
 | Handler | `src/routes/*.rs` | Terima request, validasi, panggil db + domain, pilih template | Controller |
 | Domain | `src/domain/` | Logika murni: streak, jadwal, statistik, heatmap. **Tanpa I/O**, mudah dites | Service class / Action |
 | Akses data | `src/db/` | Query SQL ke SQLite | Model Eloquent / Repository |
-| Auth | `src/auth/` | Hash password, extractor pengguna login | `Hash` facade + middleware `auth` |
+| Auth | `src/auth/` | Hash password, token API, extractor pengguna login | `Hash` facade + middleware `auth` |
 | Template | `templates/` | HTML dengan Askama (dicek saat compile) | Blade |
 | Error | `src/error.rs` | Ubah error menjadi response HTTP | `Exceptions/Handler.php` |
 | Config | `src/config.rs` | Baca `.env` menjadi struct bertipe | `config/*.php` + `env()` |
 
-**Aturan dependensi:** `routes` boleh memakai `db`, `domain`, `auth`. `domain` **tidak boleh** memakai `db` atau Axum. Dengan begitu logika streak bisa dites cepat tanpa database.
+**Aturan dependensi:** `routes` dan `api` boleh memakai `db`, `domain`, `auth` (`api` juga memakai validasi form dan view model dari `routes`, supaya aturan web dan API selalu sama). `domain` **tidak boleh** memakai `db` atau Axum. Dengan begitu logika streak bisa dites cepat tanpa database.
 
 ```mermaid
 flowchart TD

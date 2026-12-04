@@ -105,7 +105,7 @@ Current streak = **3**. Hari ini belum dihitung karena belum check-in, tetapi ju
 - Zona waktu per pengguna (MVP tetap Asia/Jakarta).
 - Riwayat perubahan jadwal habit (lihat Keterbatasan).
 
-Fitur lanjutan **setelah MVP**: pengingat via bot Telegram, ekspor CSV, REST API JSON + OpenAPI, mode gelap.
+Fitur lanjutan **setelah MVP**: ekspor CSV (Tahap 9, selesai), mode gelap (Tahap 10, selesai), REST API JSON + OpenAPI dengan token Bearer (Tahap 11, selesai), pengingat via bot Telegram (Tahap 12).
 
 ## 6. Keterbatasan yang Diketahui
 
