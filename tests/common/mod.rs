@@ -115,6 +115,24 @@ impl TestClient {
         self.send(request).await
     }
 
+    /// POST form dengan satu header tambahan (misalnya `Referer`).
+    pub async fn post_form_with_header(
+        &mut self,
+        uri: &str,
+        fields: &[(&str, &str)],
+        (name, value): (&str, &str),
+    ) -> TestResponse {
+        let body = serde_urlencoded::to_string(fields).unwrap();
+        let request = Request::builder()
+            .method("POST")
+            .uri(uri)
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .header(name, value)
+            .body(Body::from(body))
+            .unwrap();
+        self.send(request).await
+    }
+
     /// POST tanpa body, seperti yang dikirim HTMX (header `HX-Request: true`).
     pub async fn post_htmx(&mut self, uri: &str) -> TestResponse {
         let request = Request::builder()

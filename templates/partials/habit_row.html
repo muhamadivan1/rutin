@@ -3,25 +3,25 @@
 <li id="habit-{{ row.id }}"
     data-current-streak="{{ row.current_streak }}"
     data-done="{{ row.done_today }}"
-    class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 transition {% if row.done_today %}ring-emerald-200{% else %}ring-slate-200{% endif %}">
+    class="flex items-center gap-4 rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm ring-1 transition {% if row.done_today %}ring-emerald-200 dark:ring-emerald-900{% else %}ring-slate-200 dark:ring-slate-800{% endif %}">
     <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ring-1 {{ row.icon_bg }}">
         {{ row.icon }}
     </div>
     <div class="min-w-0 flex-1">
         <a href="/habits/{{ row.id }}" title="Lihat riwayat {{ row.name }}"
-           class="block truncate font-semibold hover:underline {% if row.done_today %}text-slate-500 line-through decoration-slate-300{% else %}text-slate-900{% endif %}">{{ row.name }}</a>
-        <p class="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-slate-500">
-            <span title="Streak saat ini" class="{% if row.current_streak > 0 %}font-semibold text-orange-600{% endif %}">
+           class="block truncate font-semibold hover:underline {% if row.done_today %}text-slate-500 dark:text-slate-400 line-through decoration-slate-300 dark:decoration-slate-600{% else %}text-slate-900 dark:text-slate-100{% endif %}">{{ row.name }}</a>
+        <p class="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-slate-500 dark:text-slate-400">
+            <span title="Streak saat ini" class="{% if row.current_streak > 0 %}font-semibold text-orange-600 dark:text-orange-400{% endif %}">
                 🔥 {{ row.current_streak }} hari
             </span>
-            <span class="text-slate-400" title="Streak terpanjang">Terbaik {{ row.longest_streak }}</span>
+            <span class="text-slate-400 dark:text-slate-500" title="Streak terpanjang">Terbaik {{ row.longest_streak }}</span>
         </p>
     </div>
     {% if row.done_today %}
     <form method="post" action="/habits/{{ row.id }}/checkin/undo"
           hx-post="/habits/{{ row.id }}/checkin/undo" hx-target="#habit-{{ row.id }}" hx-swap="outerHTML">
         <button type="submit" aria-pressed="true" aria-label="Batalkan check-in {{ row.name }}" title="Klik untuk membatalkan"
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full {{ row.solid }} text-xl font-bold text-white shadow-sm transition hover:opacity-80 focus:outline-none focus:ring-4 focus:ring-slate-200">
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full {{ row.solid }} text-xl font-bold text-white shadow-sm transition hover:opacity-80 focus:outline-none focus:ring-4 focus:ring-slate-200 dark:focus:ring-slate-700">
             ✓
         </button>
     </form>
@@ -29,7 +29,7 @@
     <form method="post" action="/habits/{{ row.id }}/checkin"
           hx-post="/habits/{{ row.id }}/checkin" hx-target="#habit-{{ row.id }}" hx-swap="outerHTML">
         <button type="submit" aria-pressed="false" aria-label="Tandai selesai {{ row.name }}" title="Tandai selesai"
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl text-slate-300 ring-2 ring-slate-300 transition hover:text-slate-500 hover:ring-slate-400 focus:outline-none focus:ring-4 focus:ring-emerald-200">
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-900 text-xl text-slate-300 dark:text-slate-600 ring-2 ring-slate-300 dark:ring-slate-600 transition hover:text-slate-500 dark:hover:text-slate-300 hover:ring-slate-400 dark:hover:ring-slate-500 focus:outline-none focus:ring-4 focus:ring-emerald-200 dark:focus:ring-emerald-900">
             ✓
         </button>
     </form>

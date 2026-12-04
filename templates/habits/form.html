@@ -8,59 +8,59 @@
     form:has(#frequency-daily:checked) #day-picker { display: none; }
 </style>
 
-<a href="/habits" class="text-sm text-slate-500 hover:text-slate-800">← Kembali ke daftar habit</a>
-<h1 class="mt-2 text-2xl font-bold text-slate-900">{{ heading }}</h1>
+<a href="/habits" class="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100">← Kembali ke daftar habit</a>
+<h1 class="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">{{ heading }}</h1>
 
-<form method="post" action="{{ action }}" class="mt-6 space-y-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200" novalidate>
+<form method="post" action="{{ action }}" class="mt-6 space-y-6 rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800" novalidate>
     <div>
-        <label for="name" class="block text-sm font-medium text-slate-700">Nama habit</label>
+        <label for="name" class="block text-sm font-medium text-slate-700 dark:text-slate-200">Nama habit</label>
         <input id="name" name="name" type="text" required maxlength="80" autofocus
                value="{{ form.name }}" placeholder="Misalnya: Olahraga 30 menit"
-               class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.name.is_some() %}border-red-400 focus:ring-red-200{% else %}border-slate-300 focus:border-emerald-500 focus:ring-emerald-200{% endif %}">
-        {% if let Some(message) = errors.name %}<p class="mt-1 text-sm text-red-600">{{ message }}</p>{% endif %}
+               class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.name.is_some() %}border-red-400 focus:ring-red-200 dark:focus:ring-red-900{% else %}border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-emerald-200 dark:focus:ring-emerald-900{% endif %}">
+        {% if let Some(message) = errors.name %}<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ message }}</p>{% endif %}
     </div>
 
     <div>
-        <label for="description" class="block text-sm font-medium text-slate-700">
-            Deskripsi <span class="font-normal text-slate-400">(opsional)</span>
+        <label for="description" class="block text-sm font-medium text-slate-700 dark:text-slate-200">
+            Deskripsi <span class="font-normal text-slate-400 dark:text-slate-500">(opsional)</span>
         </label>
         <textarea id="description" name="description" rows="2" maxlength="500"
                   placeholder="Kenapa habit ini penting buat Anda?"
-                  class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.description.is_some() %}border-red-400 focus:ring-red-200{% else %}border-slate-300 focus:border-emerald-500 focus:ring-emerald-200{% endif %}">{{ form.description }}</textarea>
-        {% if let Some(message) = errors.description %}<p class="mt-1 text-sm text-red-600">{{ message }}</p>{% endif %}
+                  class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.description.is_some() %}border-red-400 focus:ring-red-200 dark:focus:ring-red-900{% else %}border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-emerald-200 dark:focus:ring-emerald-900{% endif %}">{{ form.description }}</textarea>
+        {% if let Some(message) = errors.description %}<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ message }}</p>{% endif %}
     </div>
 
     <fieldset>
-        <legend class="text-sm font-medium text-slate-700">Ikon</legend>
+        <legend class="text-sm font-medium text-slate-700 dark:text-slate-200">Ikon</legend>
         <div class="mt-2 grid grid-cols-8 gap-2 sm:grid-cols-12">
             {% for icon in options.icons %}
             <label class="cursor-pointer">
                 <input type="radio" name="icon" value="{{ icon.value }}" class="peer sr-only" {% if icon.selected %}checked{% endif %}>
-                <span class="flex h-10 w-10 items-center justify-center rounded-lg text-xl ring-1 ring-slate-200 hover:bg-slate-50 peer-checked:bg-emerald-50 peer-checked:ring-2 peer-checked:ring-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-300">
+                <span class="flex h-10 w-10 items-center justify-center rounded-lg text-xl ring-1 ring-slate-200 dark:ring-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-950 peer-checked:ring-2 peer-checked:ring-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-300">
                     {{ icon.value }}
                 </span>
             </label>
             {% endfor %}
         </div>
-        {% if let Some(message) = errors.icon %}<p class="mt-1 text-sm text-red-600">{{ message }}</p>{% endif %}
+        {% if let Some(message) = errors.icon %}<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ message }}</p>{% endif %}
     </fieldset>
 
     <fieldset>
-        <legend class="text-sm font-medium text-slate-700">Warna</legend>
+        <legend class="text-sm font-medium text-slate-700 dark:text-slate-200">Warna</legend>
         <div class="mt-2 flex flex-wrap gap-3">
             {% for color in options.colors %}
             <label class="cursor-pointer" title="{{ color.label }}">
                 <input type="radio" name="color" value="{{ color.value }}" class="peer sr-only" {% if color.selected %}checked{% endif %}>
-                <span class="block h-8 w-8 rounded-full {{ color.swatch }} ring-offset-2 peer-checked:ring-2 peer-checked:ring-slate-800 peer-focus-visible:ring-2 peer-focus-visible:ring-slate-400"></span>
+                <span class="block h-8 w-8 rounded-full {{ color.swatch }} ring-offset-2 dark:ring-offset-slate-900 peer-checked:ring-2 peer-checked:ring-slate-800 dark:peer-checked:ring-slate-200 peer-focus-visible:ring-2 peer-focus-visible:ring-slate-400"></span>
                 <span class="sr-only">{{ color.label }}</span>
             </label>
             {% endfor %}
         </div>
-        {% if let Some(message) = errors.color %}<p class="mt-1 text-sm text-red-600">{{ message }}</p>{% endif %}
+        {% if let Some(message) = errors.color %}<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ message }}</p>{% endif %}
     </fieldset>
 
     <fieldset>
-        <legend class="text-sm font-medium text-slate-700">Frekuensi</legend>
+        <legend class="text-sm font-medium text-slate-700 dark:text-slate-200">Frekuensi</legend>
         <div class="mt-2 flex flex-wrap gap-4 text-sm">
             <label class="flex cursor-pointer items-center gap-2">
                 <input id="frequency-daily" type="radio" name="frequency" value="daily" class="accent-emerald-600" {% if options.daily %}checked{% endif %}>
@@ -75,17 +75,17 @@
             {% for day in options.days %}
             <label class="cursor-pointer">
                 <input type="checkbox" name="days" value="{{ day.code }}" class="peer sr-only" {% if day.checked %}checked{% endif %}>
-                <span class="flex h-10 w-12 items-center justify-center rounded-lg text-sm font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:ring-emerald-600 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-300">
+                <span class="flex h-10 w-12 items-center justify-center rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:ring-emerald-600 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-300">
                     {{ day.label }}
                 </span>
             </label>
             {% endfor %}
         </div>
-        {% if let Some(message) = errors.schedule %}<p class="mt-2 text-sm text-red-600">{{ message }}</p>{% endif %}
+        {% if let Some(message) = errors.schedule %}<p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ message }}</p>{% endif %}
     </fieldset>
 
-    <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-5">
-        <a href="/habits" class="rounded-lg px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">Batal</a>
+    <div class="flex items-center justify-end gap-3 border-t border-slate-100 dark:border-slate-800 pt-5">
+        <a href="/habits" class="rounded-lg px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Batal</a>
         <button type="submit"
                 class="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-300">
             {{ submit_label }}

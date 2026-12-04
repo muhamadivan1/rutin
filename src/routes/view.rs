@@ -183,13 +183,17 @@ impl HeatmapCell {
         // (kode, kelas warna, label tooltip)
         let (code, class, label) = match state {
             CellState::Done => ("done", solid, Some("Selesai")),
-            CellState::Missed => ("missed", "bg-slate-200", Some("Terlewat")),
+            CellState::Missed => ("missed", "bg-slate-200 dark:bg-slate-700", Some("Terlewat")),
             CellState::Pending => (
                 "pending",
-                "bg-white ring-1 ring-inset ring-slate-400",
+                "bg-white ring-1 ring-inset ring-slate-400 dark:bg-slate-900 dark:ring-slate-500",
                 Some("Belum check-in"),
             ),
-            CellState::Unscheduled => ("unscheduled", "bg-slate-50", Some("Tidak terjadwal")),
+            CellState::Unscheduled => (
+                "unscheduled",
+                "bg-slate-50 dark:bg-slate-800/40",
+                Some("Tidak terjadwal"),
+            ),
             CellState::Untracked => ("untracked", "bg-transparent", Some("Belum dilacak")),
             CellState::Future => ("future", "bg-transparent", None),
             CellState::Outside => ("outside", "bg-transparent", None),

@@ -60,12 +60,18 @@ impl HabitColor {
     /// Kelas Tailwind untuk latar lembut di belakang ikon habit.
     pub fn soft_class(self) -> &'static str {
         match self {
-            HabitColor::Green => "bg-emerald-100 ring-emerald-200",
-            HabitColor::Blue => "bg-sky-100 ring-sky-200",
-            HabitColor::Purple => "bg-violet-100 ring-violet-200",
-            HabitColor::Orange => "bg-amber-100 ring-amber-200",
-            HabitColor::Red => "bg-rose-100 ring-rose-200",
-            HabitColor::Gray => "bg-slate-100 ring-slate-200",
+            HabitColor::Green => {
+                "bg-emerald-100 ring-emerald-200 dark:bg-emerald-950 dark:ring-emerald-900"
+            }
+            HabitColor::Blue => "bg-sky-100 ring-sky-200 dark:bg-sky-950 dark:ring-sky-900",
+            HabitColor::Purple => {
+                "bg-violet-100 ring-violet-200 dark:bg-violet-950 dark:ring-violet-900"
+            }
+            HabitColor::Orange => {
+                "bg-amber-100 ring-amber-200 dark:bg-amber-950 dark:ring-amber-900"
+            }
+            HabitColor::Red => "bg-rose-100 ring-rose-200 dark:bg-rose-950 dark:ring-rose-900",
+            HabitColor::Gray => "bg-slate-100 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700",
         }
     }
 

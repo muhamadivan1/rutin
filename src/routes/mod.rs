@@ -7,6 +7,7 @@ mod export;
 mod habit_form;
 mod habits;
 mod layout;
+mod theme;
 mod view;
 
 use anyhow::Context;
@@ -49,6 +50,7 @@ pub fn router(state: AppState) -> Router {
         .route("/habits/{id}/checkin", post(checkins::check_in))
         .route("/habits/{id}/checkin/undo", post(checkins::undo))
         .route("/export.csv", get(export::checkins_csv))
+        .route("/theme", post(theme::set))
         .route("/health", get(health))
         .fallback(not_found)
         .layer(session_layer)

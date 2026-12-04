@@ -3,43 +3,43 @@
 {% block title %}Daftar{% endblock %}
 
 {% block card %}
-<h2 class="mb-5 text-lg font-semibold text-slate-900">Buat akun baru</h2>
+<h2 class="mb-5 text-lg font-semibold text-slate-900 dark:text-slate-100">Buat akun baru</h2>
 
 <form method="post" action="/register" class="space-y-4" novalidate>
     <div>
-        <label for="display_name" class="block text-sm font-medium text-slate-700">Nama</label>
+        <label for="display_name" class="block text-sm font-medium text-slate-700 dark:text-slate-200">Nama</label>
         <input id="display_name" name="display_name" type="text" required maxlength="50" autocomplete="name" autofocus
                value="{{ display_name }}"
-               class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.display_name.is_some() %}border-red-400 focus:ring-red-200{% else %}border-slate-300 focus:border-emerald-500 focus:ring-emerald-200{% endif %}">
+               class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.display_name.is_some() %}border-red-400 focus:ring-red-200 dark:focus:ring-red-900{% else %}border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-emerald-200 dark:focus:ring-emerald-900{% endif %}">
         {% if let Some(message) = errors.display_name %}
-        <p class="mt-1 text-sm text-red-600">{{ message }}</p>
+        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ message }}</p>
         {% endif %}
     </div>
     <div>
-        <label for="email" class="block text-sm font-medium text-slate-700">Email</label>
+        <label for="email" class="block text-sm font-medium text-slate-700 dark:text-slate-200">Email</label>
         <input id="email" name="email" type="email" required autocomplete="email"
                value="{{ email }}"
-               class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.email.is_some() %}border-red-400 focus:ring-red-200{% else %}border-slate-300 focus:border-emerald-500 focus:ring-emerald-200{% endif %}">
+               class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.email.is_some() %}border-red-400 focus:ring-red-200 dark:focus:ring-red-900{% else %}border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-emerald-200 dark:focus:ring-emerald-900{% endif %}">
         {% if let Some(message) = errors.email %}
-        <p class="mt-1 text-sm text-red-600">{{ message }}</p>
+        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ message }}</p>
         {% endif %}
     </div>
     <div>
-        <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
+        <label for="password" class="block text-sm font-medium text-slate-700 dark:text-slate-200">Password</label>
         <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"
-               class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.password.is_some() %}border-red-400 focus:ring-red-200{% else %}border-slate-300 focus:border-emerald-500 focus:ring-emerald-200{% endif %}">
+               class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.password.is_some() %}border-red-400 focus:ring-red-200 dark:focus:ring-red-900{% else %}border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-emerald-200 dark:focus:ring-emerald-900{% endif %}">
         {% if let Some(message) = errors.password %}
-        <p class="mt-1 text-sm text-red-600">{{ message }}</p>
+        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ message }}</p>
         {% else %}
-        <p class="mt-1 text-xs text-slate-500">Minimal 8 karakter.</p>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Minimal 8 karakter.</p>
         {% endif %}
     </div>
     <div>
-        <label for="password_confirmation" class="block text-sm font-medium text-slate-700">Ulangi password</label>
+        <label for="password_confirmation" class="block text-sm font-medium text-slate-700 dark:text-slate-200">Ulangi password</label>
         <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password"
-               class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.password_confirmation.is_some() %}border-red-400 focus:ring-red-200{% else %}border-slate-300 focus:border-emerald-500 focus:ring-emerald-200{% endif %}">
+               class="mt-1 block w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 {% if errors.password_confirmation.is_some() %}border-red-400 focus:ring-red-200 dark:focus:ring-red-900{% else %}border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-emerald-200 dark:focus:ring-emerald-900{% endif %}">
         {% if let Some(message) = errors.password_confirmation %}
-        <p class="mt-1 text-sm text-red-600">{{ message }}</p>
+        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ message }}</p>
         {% endif %}
     </div>
     <button type="submit"
@@ -50,8 +50,8 @@
 {% endblock %}
 
 {% block below_card %}
-<p class="mt-6 text-center text-sm text-slate-500">
+<p class="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
     Sudah punya akun?
-    <a href="/login" class="font-semibold text-emerald-700 hover:underline">Masuk</a>
+    <a href="/login" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Masuk</a>
 </p>
 {% endblock %}

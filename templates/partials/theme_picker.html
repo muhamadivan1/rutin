@@ -1,0 +1,13 @@
+{#- Pilihan tema. Status aktif (aria-pressed) diatur script di base.html. -#}
+<form method="post" action="/theme" data-theme-form role="group" aria-label="Tema tampilan"
+      class="flex items-center gap-0.5 rounded-lg p-0.5 ring-1 ring-slate-200 dark:ring-slate-700">
+    <button type="submit" name="theme" value="light" data-theme-option aria-pressed="false"
+            title="Terang" aria-label="Tema terang"
+            class="rounded-md px-1.5 py-0.5 text-sm opacity-60 hover:opacity-100 aria-pressed:bg-slate-100 aria-pressed:opacity-100 dark:aria-pressed:bg-slate-700">☀️</button>
+    <button type="submit" name="theme" value="dark" data-theme-option aria-pressed="false"
+            title="Gelap" aria-label="Tema gelap"
+            class="rounded-md px-1.5 py-0.5 text-sm opacity-60 hover:opacity-100 aria-pressed:bg-slate-100 aria-pressed:opacity-100 dark:aria-pressed:bg-slate-700">🌙</button>
+    <button type="submit" name="theme" value="system" data-theme-option aria-pressed="false"
+            title="Ikuti sistem" aria-label="Tema mengikuti sistem"
+            class="rounded-md px-1.5 py-0.5 text-sm opacity-60 hover:opacity-100 aria-pressed:bg-slate-100 aria-pressed:opacity-100 dark:aria-pressed:bg-slate-700">💻</button>
+</form>
