@@ -1,0 +1,21 @@
+# Blueprint Render: https://render.com/docs/blueprint-spec
+# Render membaca file ini, mem-build Dockerfile, lalu menjalankan container.
+# Panduan langkah demi langkah: docs/deploy.md
+services:
+  - type: web
+    name: rutin
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true # deploy ulang otomatis setiap git push ke main
+    healthCheckPath: /health
+    envVars:
+      # Render meneruskan trafik ke port 10000 secara default.
+      - key: APP_PORT
+        value: "10000"
+      # Render selalu memakai HTTPS, jadi cookie session wajib Secure.
+      - key: SESSION_SECURE
+        value: "true"
+      - key: RUST_LOG
+        value: rutin=info,tower_http=info
